@@ -142,6 +142,132 @@ export type SupabaseDbUrlRuntimeProbe = {
  * Reports what the server process actually reads for SUPABASE_DB_URL.
  * Uses `new URL(...)` on the trimmed value (same as Node URL parsing).
  */
+/** Temporary: full sanitized breakdown for /api/admin/setup/db-debug */
+export type SupabaseDbUrlDebugBreakdown = {
+  rawLength: number;
+  startsWithPostgresql: boolean;
+  username: string | null;
+  passwordLength: number | null;
+  hostname: string | null;
+  port: string | null;
+  pathname: string | null;
+  parseSucceeded: boolean;
+  parseError: string | null;
+  first30Characters: string | null;
+  last30Characters: string | null;
+  containsSpace: boolean | null;
+  containsAt: boolean | null;
+  containsHash: boolean | null;
+  containsPercent: boolean | null;
+  containsAmpersand: boolean | null;
+  containsPlus: boolean | null;
+  containsQuestion: boolean | null;
+  containsEquals: boolean | null;
+  containsColon: boolean | null;
+};
+
+function stringPresenceFlags(s: string) {
+  return {
+    containsSpace: /\s/.test(s),
+    containsAt: s.includes("@"),
+    containsHash: s.includes("#"),
+    containsPercent: s.includes("%"),
+    containsAmpersand: s.includes("&"),
+    containsPlus: s.includes("+"),
+    containsQuestion: s.includes("?"),
+    containsEquals: s.includes("="),
+    containsColon: s.includes(":"),
+  };
+}
+
+function sliceEnds(s: string) {
+  return {
+    first30Characters: s.length ? s.slice(0, 30) : "",
+    last30Characters: s.length ? s.slice(-30) : "",
+  };
+}
+
+/**
+ * Uses `new URL(process.env.SUPABASE_DB_URL)` exactly (no trim) for parse attempt.
+ */
+export function getSupabaseDbUrlDebugBreakdown(): SupabaseDbUrlDebugBreakdown {
+  const raw = process.env.SUPABASE_DB_URL;
+  const rawString = typeof raw === "string" ? raw : "";
+  const rawLength = rawString.length;
+  const startsWithPostgresql = rawString.startsWith("postgresql://");
+
+  const emptyFailure: SupabaseDbUrlDebugBreakdown = {
+    rawLength,
+    startsWithPostgresql,
+    username: null,
+    passwordLength: null,
+    hostname: null,
+    port: null,
+    pathname: null,
+    parseSucceeded: false,
+    parseError: raw === undefined ? "SUPABASE_DB_URL is undefined" : "empty string",
+    first30Characters: null,
+    last30Characters: null,
+    containsSpace: null,
+    containsAt: null,
+    containsHash: null,
+    containsPercent: null,
+    containsAmpersand: null,
+    containsPlus: null,
+    containsQuestion: null,
+    containsEquals: null,
+    containsColon: null,
+  };
+
+  if (raw === undefined || rawString.length === 0) {
+    return emptyFailure;
+  }
+
+  try {
+    const parsed = new URL(raw);
+    return {
+      rawLength,
+      startsWithPostgresql,
+      username: parsed.username || null,
+      passwordLength: parsed.password ? parsed.password.length : 0,
+      hostname: parsed.hostname || null,
+      port: parsed.port || null,
+      pathname: parsed.pathname || null,
+      parseSucceeded: true,
+      parseError: null,
+      first30Characters: null,
+      last30Characters: null,
+      containsSpace: null,
+      containsAt: null,
+      containsHash: null,
+      containsPercent: null,
+      containsAmpersand: null,
+      containsPlus: null,
+      containsQuestion: null,
+      containsEquals: null,
+      containsColon: null,
+    };
+  } catch (e) {
+    const parseError = e instanceof Error ? e.message : String(e);
+    const ends = sliceEnds(rawString);
+    const flags = stringPresenceFlags(rawString);
+    return {
+      rawLength,
+      startsWithPostgresql,
+      username: null,
+      passwordLength: null,
+      hostname: null,
+      port: null,
+      pathname: null,
+      parseSucceeded: false,
+      parseError,
+      first30Characters: ends.first30Characters,
+      last30Characters: ends.last30Characters,
+      ...flags,
+    };
+  }
+}
+
 export function getSupabaseDbUrlRuntimeProbe(): SupabaseDbUrlRuntimeProbe {
   const raw = process.env.SUPABASE_DB_URL;
   const present = typeof raw === "string" && raw.length > 0;
