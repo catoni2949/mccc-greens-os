@@ -40,7 +40,7 @@ export const extractedGovernanceSectionSchema = z.object({
   category: z.string().nullable(),
   summary: z.string().nullable(),
   body: z.string().nullable(),
-  appendToExisting: z.boolean().optional(),
+  appendToExisting: z.boolean(),
   confidence: confidence,
 });
 

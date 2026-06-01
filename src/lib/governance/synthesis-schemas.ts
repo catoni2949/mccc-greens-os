@@ -11,9 +11,9 @@ export const sectionSynthesisSchema = z.object({
     .array(
       z.object({
         quote: z.string(),
-        meeting_id: z.string().nullable().optional(),
-        meeting_title: z.string().nullable().optional(),
-        label: z.string().nullable().optional(),
+        meeting_id: z.string().nullable(),
+        meeting_title: z.string().nullable(),
+        label: z.string().nullable(),
       })
     )
     .max(6),
@@ -47,5 +47,5 @@ export const decisionRationaleSchema = z.object({
 
 export const markdownArtifactSchema = z.object({
   body_markdown: z.string(),
-  key_points: z.array(z.string()).max(12).optional(),
+  key_points: z.array(z.string()).max(12),
 });

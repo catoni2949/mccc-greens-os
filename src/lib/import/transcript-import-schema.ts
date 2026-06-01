@@ -13,7 +13,7 @@ export const importRecordKindSchema = z.enum([
 
 export const importActionSchema = z.object({
   clientKey: z.string(),
-  kind: z.literal("action").optional(),
+  kind: z.literal("action"),
   title: z.string().min(1),
   owner: z.string().nullable(),
   priority: z.enum(["High", "Medium", "Low"]),
@@ -28,7 +28,7 @@ export const importActionSchema = z.object({
 
 export const importConceptSchema = z.object({
   clientKey: z.string(),
-  kind: z.literal("concept").optional(),
+  kind: z.literal("concept"),
   title: z.string().min(1),
   hole_or_area: z.string().nullable(),
   notes: z.string().nullable(),
@@ -38,7 +38,7 @@ export const importConceptSchema = z.object({
 
 export const importTreeTrackingSchema = z.object({
   clientKey: z.string(),
-  kind: z.literal("tree_tracking").optional(),
+  kind: z.literal("tree_tracking"),
   title: z.string().min(1),
   hole_or_area: z.string().nullable(),
   rationale: z.string().nullable(),
@@ -48,7 +48,7 @@ export const importTreeTrackingSchema = z.object({
 
 export const importCapitalTrackingSchema = z.object({
   clientKey: z.string(),
-  kind: z.literal("capital_tracking").optional(),
+  kind: z.literal("capital_tracking"),
   title: z.string().min(1),
   item_type: z.string().nullable(),
   estimated_cost: z.number().nullable(),
@@ -58,7 +58,7 @@ export const importCapitalTrackingSchema = z.object({
 
 export const importMemberFeedbackSchema = z.object({
   clientKey: z.string(),
-  kind: z.literal("member_feedback").optional(),
+  kind: z.literal("member_feedback"),
   topic: z.string().min(1),
   feedback_text: z.string().nullable(),
   source_excerpt: z.string().nullable(),
@@ -67,7 +67,7 @@ export const importMemberFeedbackSchema = z.object({
 
 export const importDecisionSchema = z.object({
   clientKey: z.string(),
-  kind: z.literal("decision").optional(),
+  kind: z.literal("decision"),
   title: z.string().min(1),
   decision_date: z.string().nullable(),
   category: z.string().nullable(),
