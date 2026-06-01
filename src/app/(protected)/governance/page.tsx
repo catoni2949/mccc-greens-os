@@ -5,10 +5,9 @@ import { PanelCard } from "@/components/panel-card";
 export default function GovernanceHubPage() {
   return (
     <div>
-      <PageHeader title="Governance & continuity" />
-      <p className="-mt-4 mb-8 max-w-2xl text-sm text-slate-600">
-        Institutional doctrine and chair continuity—synthesized from committee history,
-        not scattered notes.
+      <PageHeader title="Knowledge Base" />
+      <p className="-mt-4 mb-8 max-w-2xl text-base text-slate-500">
+        Committee Bible, governance intelligence, and institutional continuity.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

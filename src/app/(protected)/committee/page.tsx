@@ -1,11 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { toastSupabaseError } from "@/lib/supabase-errors";
 import type { CommitteeMember } from "@/lib/database.types";
-import { formatDate } from "@/lib/format";
 import { StatusBadge } from "@/lib/status-badge";
 import { PageHeader } from "@/components/page-header";
 import { CommitteeMemberForm } from "@/components/committee/committee-member-form";
@@ -62,7 +60,7 @@ export default function CommitteePage() {
   );
 
   return (
-    <div>
+    <div className="mx-auto max-w-2xl">
       <PageHeader title="Committee" />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -101,36 +99,33 @@ export default function CommitteePage() {
       {loading ? (
         <p className="text-slate-500">Loading…</p>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-100 bg-white py-16 text-slate-500 shadow-sm">
-          <Users className="size-10 text-slate-300" />
-          <p>No committee members found</p>
+        <div className="rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200/80">
+          <p className="text-slate-600">No committee roster yet.</p>
+          <p className="mt-2 text-sm text-slate-500">
+            Run committee roster seed from System setup, or add members below.
+          </p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y divide-slate-200/80 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80">
           {filtered.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => {
-                setEditing(m);
-                setDialogOpen(true);
-              }}
-              className="rounded-xl border border-slate-100 bg-white p-4 text-left shadow-sm transition-shadow hover:shadow-md"
-            >
-              <h3 className="font-semibold text-slate-900">{m.full_name}</h3>
-              <p className="mt-1 text-sm text-slate-500">{m.role ?? "—"}</p>
-              <div className="mt-3">
+            <li key={m.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(m);
+                  setDialogOpen(true);
+                }}
+                className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-slate-50"
+              >
+                <div>
+                  <p className="font-medium text-slate-900">{m.full_name}</p>
+                  <p className="text-sm text-slate-500">{m.role ?? "—"}</p>
+                </div>
                 <StatusBadge status={m.status} />
-              </div>
-              {m.email && (
-                <p className="mt-2 truncate text-xs text-slate-500">{m.email}</p>
-              )}
-              <p className="mt-1 text-xs text-slate-400">
-                Since {formatDate(m.start_date)}
-              </p>
-            </button>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">

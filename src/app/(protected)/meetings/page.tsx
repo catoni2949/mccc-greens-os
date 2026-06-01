@@ -33,12 +33,18 @@ export default async function MeetingsPage() {
         title="Meetings"
         action={{ label: "New Meeting", href: "/meetings/new" }}
       />
-      <div className="mb-4">
+      <div className="mb-6 flex flex-wrap gap-2">
         <Link
-          href="/meetings/transcript"
+          href="/meetings/import"
+          className={cn(buttonVariants({ variant: "default", className: "bg-green-700 hover:bg-green-800" }))}
+        >
+          Import transcript
+        </Link>
+        <Link
+          href="/meetings/new"
           className={cn(buttonVariants({ variant: "outline" }))}
         >
-          Transcript intake
+          New meeting
         </Link>
       </div>
       <MeetingsListClient meetings={meetings} />

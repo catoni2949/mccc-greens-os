@@ -10,39 +10,53 @@ CREATE TABLE IF NOT EXISTS app_seeds (
 `;
 
 const SEED_FILES = [
+  "seed_committee_roster.sql",
   "seed_governance.sql",
   "seed_governance_bible_framework.sql",
 ] as const;
 
 export function listSeedFiles(): string[] {
-  const dir = path.join(process.cwd(), "supabase");
-  return SEED_FILES.filter((f) => fs.existsSync(path.join(dir, f)));
+  try {
+    const dir = path.join(process.cwd(), "supabase");
+    return SEED_FILES.filter((f) => fs.existsSync(path.join(dir, f)));
+  } catch {
+    return [...SEED_FILES];
+  }
 }
 
-export async function getSeedStatus(): Promise<
-  { id: string; applied: boolean; appliedAt?: string }[]
-> {
+export async function getSeedStatus(): Promise<{
+  seeds: { id: string; applied: boolean; appliedAt?: string }[];
+  error?: string;
+}> {
   const files = listSeedFiles();
   const url = process.env.SUPABASE_DB_URL?.trim();
   if (!url) {
-    return files.map((id) => ({ id, applied: false }));
+    return {
+      seeds: files.map((id) => ({ id, applied: false })),
+    };
   }
-  const sql = createSetupSql();
+  const sql = createSetupSql({ statusProbe: true });
   try {
     await sql.unsafe(BOOTSTRAP);
     const rows = await sql<{ id: string; applied_at: Date }[]>`
       SELECT id, applied_at FROM app_seeds
     `;
     const map = new Map(rows.map((r) => [r.id, r.applied_at.toISOString()]));
-    return files.map((id) => ({
-      id,
-      applied: map.has(id),
-      appliedAt: map.get(id),
-    }));
-  } catch {
-    return files.map((id) => ({ id, applied: false }));
+    return {
+      seeds: files.map((id) => ({
+        id,
+        applied: map.has(id),
+        appliedAt: map.get(id),
+      })),
+    };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Seed status unavailable";
+    return {
+      seeds: files.map((id) => ({ id, applied: false })),
+      error: message,
+    };
   } finally {
-    await sql.end();
+    await sql.end({ timeout: 5 });
   }
 }
 
@@ -64,9 +78,7 @@ export async function runSeeds(options?: {
     skipped: [],
     force: options?.force,
   };
-  const targets = options?.ids?.length
-    ? options.ids
-    : listSeedFiles();
+  const targets = options?.ids?.length ? options.ids : listSeedFiles();
 
   try {
     await sql.unsafe(BOOTSTRAP);
@@ -100,6 +112,6 @@ export async function runSeeds(options?: {
     }
     return result;
   } finally {
-    await sql.end();
+    await sql.end({ timeout: 30 });
   }
 }

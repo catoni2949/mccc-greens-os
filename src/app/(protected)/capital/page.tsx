@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { CapitalListClient } from "@/components/capital/capital-list-client";
+import { CoursePlanNav } from "@/components/course-plan-nav";
 import type { CapitalItem } from "@/lib/database.types";
 
 export default async function CapitalPage() {
@@ -24,11 +25,12 @@ export default async function CapitalPage() {
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <PageHeader
-        title="Capital"
+        title="Capital / Equipment"
         action={{ label: "New Capital Item", href: "/capital/new" }}
       />
+      <CoursePlanNav currentPath="/capital" />
       <CapitalListClient items={(data ?? []) as CapitalItem[]} />
     </div>
   );

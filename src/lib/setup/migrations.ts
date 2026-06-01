@@ -9,6 +9,22 @@ CREATE TABLE IF NOT EXISTS app_migrations (
 );
 `;
 
+/** Fallback when migration files are not on disk (e.g. serverless bundle). */
+export const KNOWN_MIGRATION_FILES = [
+  "001_initial_schema.sql",
+  "002_storage_meeting_files.sql",
+  "003_authenticated_crud_policies.sql",
+  "004_operational_memory.sql",
+  "005_operational_memory_policies.sql",
+  "006_governance_continuity.sql",
+  "007_governance_policies.sql",
+  "008_institutional_decisions.sql",
+  "009_institutional_decisions_policies.sql",
+  "010_governance_synthesis.sql",
+  "011_governance_artifacts_policies.sql",
+  "012_import_source_excerpt.sql",
+] as const;
+
 export type MigrationFileStatus = {
   id: string;
   applied: boolean;
@@ -16,16 +32,23 @@ export type MigrationFileStatus = {
 };
 
 export function listMigrationFiles(): string[] {
-  const dir = path.join(process.cwd(), "supabase", "migrations");
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
+  try {
+    const dir = path.join(process.cwd(), "supabase", "migrations");
+    if (!fs.existsSync(dir)) {
+      return [...KNOWN_MIGRATION_FILES];
+    }
+    const fromDisk = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .sort();
+    return fromDisk.length > 0 ? fromDisk : [...KNOWN_MIGRATION_FILES];
+  } catch {
+    return [...KNOWN_MIGRATION_FILES];
+  }
 }
 
 export async function getAppliedMigrationIds(): Promise<string[]> {
-  const sql = createSetupSql();
+  const sql = createSetupSql({ statusProbe: true });
   try {
     await sql.unsafe(BOOTSTRAP);
     const rows = await sql<{ id: string }[]>`
@@ -33,13 +56,14 @@ export async function getAppliedMigrationIds(): Promise<string[]> {
     `;
     return rows.map((r) => r.id);
   } finally {
-    await sql.end();
+    await sql.end({ timeout: 5 });
   }
 }
 
 export async function getMigrationStatus(): Promise<{
   files: MigrationFileStatus[];
   dbConfigured: boolean;
+  error?: string;
 }> {
   const dbConfigured = Boolean(process.env.SUPABASE_DB_URL?.trim());
   const files = listMigrationFiles();
@@ -51,7 +75,7 @@ export async function getMigrationStatus(): Promise<{
   }
   try {
     const applied = new Set(await getAppliedMigrationIds());
-    const sql = createSetupSql();
+    const sql = createSetupSql({ statusProbe: true });
     let appliedAtMap = new Map<string, string>();
     try {
       const rows = await sql<{ id: string; applied_at: Date }[]>`
@@ -61,7 +85,7 @@ export async function getMigrationStatus(): Promise<{
         rows.map((r) => [r.id, r.applied_at.toISOString()])
       );
     } finally {
-      await sql.end();
+      await sql.end({ timeout: 5 });
     }
     return {
       dbConfigured: true,
@@ -71,10 +95,12 @@ export async function getMigrationStatus(): Promise<{
         appliedAt: appliedAtMap.get(id),
       })),
     };
-  } catch {
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Migration status unavailable";
     return {
       dbConfigured: true,
       files: files.map((id) => ({ id, applied: false })),
+      error: message,
     };
   }
 }
@@ -103,6 +129,13 @@ export async function runPendingMigrations(): Promise<RunMigrationResult> {
         continue;
       }
       const filePath = path.join(dir, id);
+      if (!fs.existsSync(filePath)) {
+        result.failed = {
+          id,
+          message: `Migration file not found on server: ${id}`,
+        };
+        return result;
+      }
       const body = fs.readFileSync(filePath, "utf8");
       try {
         await sql.begin(async (tx) => {
@@ -120,6 +153,6 @@ export async function runPendingMigrations(): Promise<RunMigrationResult> {
     }
     return result;
   } finally {
-    await sql.end();
+    await sql.end({ timeout: 30 });
   }
 }

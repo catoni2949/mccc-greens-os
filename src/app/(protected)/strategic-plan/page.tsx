@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
+import { CoursePlanNav } from "@/components/course-plan-nav";
 import { StrategicPlanListClient } from "@/components/strategic/strategic-plan-list-client";
 import type { StrategicProject } from "@/lib/database.types";
 
@@ -24,11 +25,12 @@ export default async function StrategicPlanPage() {
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Strategic Plan"
         action={{ label: "New Project", href: "/strategic-plan/new" }}
       />
+      <CoursePlanNav currentPath="/strategic-plan" />
       <StrategicPlanListClient projects={(data ?? []) as StrategicProject[]} />
     </div>
   );

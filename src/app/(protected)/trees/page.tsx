@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { TreesListClient } from "@/components/trees/trees-list-client";
+import { CoursePlanNav } from "@/components/course-plan-nav";
 import type { TreeItem } from "@/lib/database.types";
 
 export default async function TreesPage() {
@@ -24,11 +25,12 @@ export default async function TreesPage() {
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <PageHeader
-        title="Trees"
+        title="Tree Management"
         action={{ label: "New Tree Item", href: "/trees/new" }}
       />
+      <CoursePlanNav currentPath="/trees" />
       <TreesListClient items={(data ?? []) as TreeItem[]} />
     </div>
   );

@@ -1,8 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMigrationStatus } from "@/lib/setup/migrations";
 import { getSeedStatus } from "@/lib/setup/seeds";
-import fs from "fs";
-import path from "path";
 
 const REQUIRED_TABLES = [
   "meetings",
@@ -15,61 +13,135 @@ const REQUIRED_TABLES = [
   "app_migrations",
 ] as const;
 
-export async function getSetupStatus() {
-  const supabase = createClient();
+export type SetupStatusResponse = {
+  appVersion: string;
+  dbUrlConfigured: boolean;
+  openaiConfigured: boolean;
+  migrations: { id: string; applied: boolean; appliedAt?: string }[];
+  pendingMigrationCount: number;
+  seeds: { id: string; applied: boolean; appliedAt?: string }[];
+  tableChecks: Record<string, boolean>;
+  allTablesPresent: boolean;
+  storageOk: boolean;
+  lastSynthesisAt: string | null;
+  error: string | null;
+};
+
+function readAppVersion(): string {
+  if (process.env.npm_package_version) {
+    return process.env.npm_package_version;
+  }
+  return "unknown";
+}
+
+export function emptySetupStatus(error: string | null = null): SetupStatusResponse {
+  return {
+    appVersion: readAppVersion(),
+    dbUrlConfigured: Boolean(process.env.SUPABASE_DB_URL?.trim()),
+    openaiConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
+    migrations: [],
+    pendingMigrationCount: 0,
+    seeds: [],
+    tableChecks: Object.fromEntries(REQUIRED_TABLES.map((t) => [t, false])),
+    allTablesPresent: false,
+    storageOk: false,
+    lastSynthesisAt: null,
+    error,
+  };
+}
+
+export async function getSetupStatus(): Promise<SetupStatusResponse> {
+  const errors: string[] = [];
   const dbUrlConfigured = Boolean(process.env.SUPABASE_DB_URL?.trim());
   const openaiConfigured = Boolean(process.env.OPENAI_API_KEY?.trim());
 
-  const migrationStatus = await getMigrationStatus();
-  const seedStatus = dbUrlConfigured ? await getSeedStatus() : [];
+  let migrations: SetupStatusResponse["migrations"] = [];
+  try {
+    const migrationStatus = await getMigrationStatus();
+    migrations = migrationStatus.files;
+    if (migrationStatus.error) errors.push(migrationStatus.error);
+  } catch (e) {
+    errors.push(
+      e instanceof Error ? e.message : "Failed to read migration status"
+    );
+  }
+
+  let seeds: SetupStatusResponse["seeds"] = [];
+  if (dbUrlConfigured) {
+    try {
+      const seedResult = await getSeedStatus();
+      seeds = seedResult.seeds;
+      if (seedResult.error) errors.push(seedResult.error);
+    } catch (e) {
+      errors.push(e instanceof Error ? e.message : "Failed to read seed status");
+    }
+  }
 
   const tableChecks: Record<string, boolean> = {};
-  for (const table of REQUIRED_TABLES) {
-    const { error } = await supabase.from(table).select("*").limit(1);
-    tableChecks[table] = !error;
-  }
-
-  let storageOk = false;
-  try {
-    const { data, error } = await supabase.storage.listBuckets();
-    storageOk =
-      !error && (data ?? []).some((b) => b.name === "mccc-greens");
-  } catch {
-    storageOk = false;
-  }
-
   let lastSynthesisAt: string | null = null;
-  const { data: sections } = await supabase
-    .from("governance_sections")
-    .select("last_synthesized_at")
-    .order("last_synthesized_at", { ascending: false })
-    .limit(1);
-  if (sections?.[0]?.last_synthesized_at) {
-    lastSynthesisAt = sections[0].last_synthesized_at;
-  } else {
-    const { data: art } = await supabase
-      .from("governance_artifacts")
-      .select("last_synthesized_at")
-      .order("last_synthesized_at", { ascending: false })
-      .limit(1);
-    lastSynthesisAt = art?.[0]?.last_synthesized_at ?? null;
+  let storageOk = false;
+
+  try {
+    const supabase = createClient();
+    for (const table of REQUIRED_TABLES) {
+      try {
+        const { error } = await supabase.from(table).select("*").limit(1);
+        tableChecks[table] = !error;
+      } catch {
+        tableChecks[table] = false;
+      }
+    }
+
+    try {
+      const { data, error } = await supabase.storage.listBuckets();
+      storageOk =
+        !error && (data ?? []).some((b) => b.name === "mccc-greens");
+    } catch {
+      storageOk = false;
+    }
+
+    try {
+      const { data: sections } = await supabase
+        .from("governance_sections")
+        .select("last_synthesized_at")
+        .order("last_synthesized_at", { ascending: false })
+        .limit(1);
+      if (sections?.[0]?.last_synthesized_at) {
+        lastSynthesisAt = sections[0].last_synthesized_at;
+      } else {
+        const { data: art } = await supabase
+          .from("governance_artifacts")
+          .select("last_synthesized_at")
+          .order("last_synthesized_at", { ascending: false })
+          .limit(1);
+        lastSynthesisAt = art?.[0]?.last_synthesized_at ?? null;
+      }
+    } catch {
+      lastSynthesisAt = null;
+    }
+  } catch (e) {
+    errors.push(
+      e instanceof Error ? e.message : "Failed to query Supabase for setup status"
+    );
+    for (const table of REQUIRED_TABLES) {
+      if (tableChecks[table] === undefined) tableChecks[table] = false;
+    }
   }
 
-  const pendingMigrations = migrationStatus.files.filter((f) => !f.applied);
+  const pendingMigrations = migrations.filter((f) => !f.applied);
 
   return {
-    appVersion: JSON.parse(
-      fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")
-    ).version as string,
+    appVersion: readAppVersion(),
     dbUrlConfigured,
     openaiConfigured,
-    migrations: migrationStatus.files,
+    migrations,
     pendingMigrationCount: pendingMigrations.length,
-    seeds: seedStatus,
+    seeds,
     tableChecks,
     allTablesPresent: Object.values(tableChecks).every(Boolean),
     storageOk,
     lastSynthesisAt,
+    error: errors.length ? errors.join("; ") : null,
   };
 }
 
