@@ -7,6 +7,10 @@ import {
   type SetupDbEnvDiagnostic,
   type SupabaseDbUrlRuntimeProbe,
 } from "@/lib/setup/db-env-diagnostic";
+import {
+  getCommitteeSchemaStatus,
+  type CommitteeSchemaStatus,
+} from "@/lib/setup/repair-committee-schema";
 
 const REQUIRED_TABLES = [
   "meetings",
@@ -34,6 +38,7 @@ export type SetupStatusResponse = {
   dbEnvDiagnostic: SetupDbEnvDiagnostic | null;
   /** Temporary: deploy-time SUPABASE_DB_URL probe (no secrets). */
   supabaseDbUrlProbe: SupabaseDbUrlRuntimeProbe;
+  committeeSchema: CommitteeSchemaStatus | null;
 };
 
 function readAppVersion(): string {
@@ -58,6 +63,7 @@ export function emptySetupStatus(error: string | null = null): SetupStatusRespon
     error,
     dbEnvDiagnostic: getSetupDbEnvDiagnostic(),
     supabaseDbUrlProbe: getSupabaseDbUrlRuntimeProbe(),
+    committeeSchema: null,
   };
 }
 
@@ -143,6 +149,19 @@ export async function getSetupStatus(): Promise<SetupStatusResponse> {
 
   const dbEnvDiagnostic = getSetupDbEnvDiagnostic();
 
+  let committeeSchema: CommitteeSchemaStatus | null = null;
+  if (dbUrlConfigured && dbEnvDiagnostic.connectionUrlParse === "ok") {
+    try {
+      committeeSchema = await getCommitteeSchemaStatus();
+    } catch (e) {
+      errors.push(
+        e instanceof Error
+          ? e.message
+          : "Failed to inspect committee_members schema"
+      );
+    }
+  }
+
   return {
     appVersion: readAppVersion(),
     dbUrlConfigured,
@@ -157,6 +176,7 @@ export async function getSetupStatus(): Promise<SetupStatusResponse> {
     error: errors.length ? errors.join("; ") : null,
     dbEnvDiagnostic,
     supabaseDbUrlProbe: getSupabaseDbUrlRuntimeProbe(),
+    committeeSchema,
   };
 }
 

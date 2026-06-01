@@ -24,6 +24,15 @@ type SupabaseDbUrlProbe = {
   port: string | null;
 };
 
+type CommitteeSchemaStatus = {
+  tableExists: boolean;
+  memberTypeColumn: boolean;
+  memberTypeCheck: boolean;
+  statusCheck: boolean;
+  readyForRosterSeed: boolean;
+  migration013Recorded: boolean;
+};
+
 type SetupStatus = {
   appVersion: string;
   dbUrlConfigured: boolean;
@@ -38,6 +47,7 @@ type SetupStatus = {
   error: string | null;
   dbEnvDiagnostic: DbEnvDiagnostic | null;
   supabaseDbUrlProbe: SupabaseDbUrlProbe | null;
+  committeeSchema: CommitteeSchemaStatus | null;
 };
 
 const FALLBACK_STATUS: SetupStatus = {
@@ -54,6 +64,7 @@ const FALLBACK_STATUS: SetupStatus = {
   error: "Could not load setup status",
   dbEnvDiagnostic: null,
   supabaseDbUrlProbe: null,
+  committeeSchema: null,
 };
 
 function normalizeStatus(data: unknown): SetupStatus {
@@ -83,6 +94,10 @@ function normalizeStatus(data: unknown): SetupStatus {
     supabaseDbUrlProbe:
       d.supabaseDbUrlProbe && typeof d.supabaseDbUrlProbe === "object"
         ? (d.supabaseDbUrlProbe as SupabaseDbUrlProbe)
+        : null,
+    committeeSchema:
+      d.committeeSchema && typeof d.committeeSchema === "object"
+        ? (d.committeeSchema as CommitteeSchemaStatus)
         : null,
   };
 }
@@ -359,6 +374,51 @@ export function SetupCenterClient() {
 
       <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
         <h2 className="mb-3 text-sm font-semibold uppercase text-slate-500">Seeds</h2>
+        {s.committeeSchema && !s.committeeSchema.readyForRosterSeed ? (
+          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+            <p className="font-medium">Committee roster schema</p>
+            <p className="mt-1 text-xs">
+              {s.committeeSchema.memberTypeColumn
+                ? "Constraints may be missing on committee_members."
+                : "Missing column member_type (migration 013 was marked applied but not run)."}
+              {s.committeeSchema.migration013Recorded
+                ? " app_migrations lists 013 as applied."
+                : ""}
+            </p>
+            {s.committeeSchema.tableExists ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3 border-amber-300"
+                disabled={
+                  !s.dbUrlConfigured ||
+                  s.dbEnvDiagnostic?.connectionUrlParse !== "ok" ||
+                  busy !== null
+                }
+                onClick={() => {
+                  if (
+                    !confirm(
+                      "Repair committee schema?\n\nAdds member_type and status checks to committee_members only. No tables are dropped or recreated."
+                    )
+                  ) {
+                    return;
+                  }
+                  action(
+                    "repair-committee",
+                    "/api/admin/setup/repair-committee-schema",
+                    { method: "POST" },
+                    "Committee schema repaired"
+                  );
+                }}
+              >
+                {busy === "repair-committee"
+                  ? "Repairing…"
+                  : "Repair committee schema"}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
         <ul className="mb-4 text-xs text-slate-600">
           {s.seeds.length === 0 ? (
             <li>No seed files listed.</li>
