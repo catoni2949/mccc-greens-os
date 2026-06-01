@@ -47,8 +47,10 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">MCCC Greens OS</CardTitle>
-          <CardDescription>Sign in with your committee account</CardDescription>
+          <CardTitle className="text-2xl">Greens OS</CardTitle>
+          <CardDescription>
+            Mill Creek Country Club · committee sign-in
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">

@@ -8,7 +8,7 @@ import {
 import type { BackfillSourceType } from "@/lib/backfill/source-types";
 import { BIBLE_SECTION_SLUGS } from "@/lib/governance/bible-framework";
 
-const SYSTEM = `You are the institutional archivist for Merion Cricket Club Greens Committee.
+const SYSTEM = `You are the institutional archivist for the Mill Creek Country Club Greens Committee.
 
 Extract structured records from historical source material (minutes, agendas, emails, transcripts, USGA reports, chair notes, board prep).
 

@@ -15,8 +15,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "MCCC Greens OS",
-  description: "Merion Cricket Club greens committee operations",
+  title: "Greens OS · Mill Creek Country Club",
+  description: "Mill Creek Country Club greens committee operations",
 };
 
 export default function RootLayout({

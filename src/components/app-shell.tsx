@@ -6,6 +6,7 @@ import { LogOut, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { PRIMARY_NAV, navItemActive } from "@/lib/navigation";
+import { APP_PRODUCT_NAME, CLUB_NAME } from "@/lib/club-branding";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -78,9 +79,9 @@ export function AppShell({
       <aside className="hidden w-56 shrink-0 flex-col border-r border-slate-200/80 bg-[#f2f2f7] md:flex md:flex-col">
         <div className="px-5 py-6">
           <p className="text-xl font-semibold tracking-tight text-slate-900">
-            Greens OS
+            {APP_PRODUCT_NAME}
           </p>
-          <p className="text-xs text-slate-500">Merion Cricket Club</p>
+          <p className="text-xs text-slate-500">{CLUB_NAME}</p>
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 px-3 pb-4">
           {PRIMARY_NAV.map((item) => (
@@ -106,7 +107,12 @@ export function AppShell({
             </SheetTrigger>
             <SheetContent side="left" className="w-56 bg-[#f2f2f7] p-0">
               <SheetHeader className="px-5 py-6 text-left">
-                <SheetTitle>Greens OS</SheetTitle>
+                <SheetTitle className="text-left">
+                  <span className="block text-xl font-semibold">{APP_PRODUCT_NAME}</span>
+                  <span className="mt-1 block text-xs font-normal text-slate-500">
+                    {CLUB_NAME}
+                  </span>
+                </SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col gap-0.5 px-3">
                 {PRIMARY_NAV.map((item) => (
@@ -121,7 +127,7 @@ export function AppShell({
               </nav>
             </SheetContent>
           </Sheet>
-          <span className="font-semibold text-slate-900">Greens OS</span>
+          <span className="font-semibold text-slate-900">{APP_PRODUCT_NAME}</span>
           <DropdownMenu>
             <DropdownMenuTrigger className="rounded-full outline-none">
               <Avatar className="h-8 w-8">

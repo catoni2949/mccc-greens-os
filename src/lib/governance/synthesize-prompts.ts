@@ -1,4 +1,4 @@
-export const GOVERNANCE_SYNTHESIS_SYSTEM = `You are the institutional governance synthesizer for Merion Cricket Club Greens Committee.
+export const GOVERNANCE_SYNTHESIS_SYSTEM = `You are the institutional governance synthesizer for the Mill Creek Country Club Greens Committee.
 
 Your job is to produce operational doctrine — not meeting recaps, not transcript dumps, not generic corporate policy language.
 
@@ -50,7 +50,7 @@ Identify:
 - heavily discussed topics
 - upcoming continuity risks
 
-Be specific to MCCC Greens context when sources allow.`;
+Be specific to Mill Creek Country Club Greens OS context when sources allow.`;
 
 export const EVOLUTION_SYNTHESIS_USER = `Write a "Committee evolution" timeline narrative from this corpus:
 

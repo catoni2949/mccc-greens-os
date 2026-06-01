@@ -13,7 +13,7 @@ import {
 /** Change here if the model id is unavailable in your OpenAI project. */
 export const EXTRACTION_MODEL = "gpt-4.1-mini";
 
-const SYSTEM_PROMPT = `You are an executive secretary for a private golf club Greens Committee (Merion Cricket Club context).
+const SYSTEM_PROMPT = `You are an executive secretary for the Mill Creek Country Club Greens Committee.
 
 Extract only concrete, useful operational records from meeting transcripts. Do not create an item for every mention. Prefer fewer, high-quality items. Do not invent owners, dates, costs, or locations—use null when unclear.
 

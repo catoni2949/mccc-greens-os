@@ -16,7 +16,7 @@ const PEOPLE_RULES = KNOWN_COMMITTEE_PEOPLE.map(
   (p) => `${p.canonicalName} = ${p.role} (aliases: ${p.aliases.join(", ")})`
 ).join("\n");
 
-const SYSTEM = `You extract Greens Committee intelligence from Merion Cricket Club source text.
+const SYSTEM = `You extract Greens Committee intelligence from Mill Creek Country Club source text.
 
 CLASSIFICATION — every record must use the correct bucket (never duplicate the same idea as both action and concept):
 

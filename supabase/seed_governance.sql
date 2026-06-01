@@ -2,7 +2,7 @@
 
 insert into governance_sections (slug, title, category, summary, body, sort_order) values
 ('mission', 'Committee mission & scope', 'standards',
- 'Why the Greens Committee exists at MCCC.',
+ 'Why the Greens Committee exists at Mill Creek Country Club.',
  E'## Mission\nThe Greens Committee advises the Board and management on course conditioning, agronomy, capital priorities, and member-facing course experience.\n\n## Scope\n- Course maintenance standards\n- Strategic plan alignment\n- Tree, turf, and infrastructure policy\n- Member communication on course work', 10),
 
 ('decision-rights', 'Decision rights & board interface', 'standards',
@@ -11,7 +11,7 @@ insert into governance_sections (slug, title, category, summary, body, sort_orde
 
 ('meeting-cadence', 'Meeting governance', 'meeting_governance',
  'How meetings are run and documented.',
- E'## Cadence\nMonthly committee meetings; annual strategic review with Board.\n\n## Artifacts\nEvery meeting produces: summary, decisions, action items, and board-relevant flags in MCCC Greens OS.', 30),
+ E'## Cadence\nMonthly committee meetings; annual strategic review with Board.\n\n## Artifacts\nEvery meeting produces: summary, decisions, action items, and board-relevant flags in Greens OS.', 30),
 
 ('documentation-standard', 'Documentation standard', 'procedures',
  'How records must be captured in Greens OS.',
@@ -31,7 +31,7 @@ insert into governance_sections (slug, title, category, summary, body, sort_orde
 
 ('strategic-continuity', 'Strategic plan continuity', 'strategic_continuity',
  'How multi-year plan survives leadership change.',
- E'## Principles\nStrategic projects live in Greens OS, not personal files.\nTier priorities and board status must stay current.\nEach chair affirms plan status at transition.', 80),
+ E'## Principles\nStrategic projects live in Greens OS for Mill Creek Country Club, not personal files.\nTier priorities and board status must stay current.\nEach chair affirms plan status at transition.', 80),
 
 ('historical-archive', 'Historical archive & timeline', 'archive',
  'Institutional memory beyond any single meeting.',
@@ -39,7 +39,7 @@ insert into governance_sections (slug, title, category, summary, body, sort_orde
 on conflict (slug) do nothing;
 
 insert into governance_checklist_items (checklist_type, title, description, sort_order, is_required) values
-('incoming_member', 'Greens OS account & login', 'Confirm authenticated access to MCCC Greens OS.', 10, true),
+('incoming_member', 'Greens OS account & login', 'Confirm authenticated access to Greens OS.', 10, true),
 ('incoming_member', 'Read Committee Bible — mission & decision rights', 'Review governance sections in Standards category.', 20, true),
 ('incoming_member', 'Review open actions & board-relevant items', 'Use Chair center and Actions list.', 30, true),
 ('incoming_chair', 'Chair command center review', 'Walk through overdue, board prep, and stale topics.', 10, true),

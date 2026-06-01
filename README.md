@@ -1,6 +1,6 @@
-# MCCC Greens OS
+# Greens OS (Mill Creek Country Club)
 
-Standalone web app for Merion Cricket Club greens committee operations: meetings, actions, strategic plan, trees, capital, committee roster, governance, and institutional continuity.
+Standalone web app for Mill Creek Country Club greens committee operations: meetings, actions, strategic plan, trees, capital, committee roster, governance, and institutional continuity.
 
 ## Prerequisites
 

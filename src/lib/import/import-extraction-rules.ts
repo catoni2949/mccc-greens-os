@@ -133,7 +133,7 @@ export function defaultIncludedForReview(
 }
 
 export const KNOWN_TIMELINE_CONTEXT = `
-Known MCCC timeline (use to sanity-check dates; lower confidence if source contradicts):
+Known Mill Creek Country Club timeline (use to sanity-check dates; lower confidence if source contradicts):
 - Strategic plan Board review: likely August/September (not February).
 - Member approval target: 2027 annual meeting.
 - Mike Zehr: secretary/minutes (not chair).

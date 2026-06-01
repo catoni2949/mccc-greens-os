@@ -1,4 +1,4 @@
--- Institutional Bible framework + known MCCC facts (run after 006/007; upserts by slug).
+-- Institutional Bible framework + Mill Creek Country Club facts (run after 006/007; upserts by slug).
 
 insert into governance_sections (slug, title, category, summary, body, sort_order) values
 ('committee-mission-operating-philosophy', 'Committee Mission and Operating Philosophy', 'standards',

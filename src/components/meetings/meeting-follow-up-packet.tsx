@@ -70,7 +70,7 @@ ${
 (Placeholder — pull from member_feedback linked to this meeting in a future release.)
 
 ---
-Generated locally from MCCC Greens OS records.
+Generated locally from Greens OS records (Mill Creek Country Club).
 `;
   }, [meeting, actionItems, linkedProjects]);
 
