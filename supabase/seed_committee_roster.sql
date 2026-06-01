@@ -1,13 +1,61 @@
--- MCCC Greens OS — core committee roster (no demo meetings/projects/trees)
--- Idempotent: skips if any member already exists.
+-- Mill Creek Country Club — real Greens Committee roster (idempotent)
+-- Inserts missing members; updates role/member_type/status for known names only.
 
-insert into committee_members (full_name, role, status, start_date)
-select v.full_name, v.role, v.status, v.start_date
+delete from committee_members
+where full_name in (
+  'Dwayne Carter',
+  'Mike Sullivan',
+  'Ryan Mitchell',
+  'Stacey Nguyen'
+);
+
+delete from committee_members
+where full_name in ('Dwayne', 'Stacey');
+
+insert into committee_members (full_name, role, member_type, status, start_date, notes)
+select v.full_name, v.role, v.member_type, v.status, v.start_date, v.notes
 from (
   values
-    ('Ryan Caton', 'Greens Committee Chair', 'Active', '2026-05-01'::date),
-    ('Dwayne', 'Superintendent', 'Active', null::date),
-    ('Stacey', 'Board Liaison', 'Active', null::date),
-    ('Mike Zehr', 'Secretary / Minutes', 'Active', null::date)
-) as v(full_name, role, status, start_date)
-where not exists (select 1 from committee_members limit 1);
+    ('Ryan Caton', 'Chair', 'committee', 'active', '2026-05-01'::date, null::text),
+    ('Chris Hayes', 'Committee Member', 'committee', 'active', null::date, null::text),
+    ('Kelly Denessen', 'Committee Member', 'committee', 'active', null::date, null::text),
+    ('Lindsay Stave', 'Committee Member', 'committee', 'active', null::date, null::text),
+    ('Ally', 'Committee Member', 'committee', 'active', null::date, 'Last name unknown'),
+    ('Stacey Van de Mark', 'Board Liaison', 'board_liaison', 'active', null::date, null::text),
+    ('Dwayne Scott', 'Superintendent', 'staff', 'active', null::date, null::text),
+    ('Mike Zehr', 'Secretary / Minutes', 'staff', 'active', null::date, null::text),
+    ('Mike Slobojan', 'General Manager', 'staff', 'active', null::date, null::text),
+    ('Lucinda Hiner', 'Former Committee Member', 'former', 'inactive', null::date, null::text),
+    ('Marc Medley', 'Former Chair', 'former', 'inactive', null::date, null::text),
+    ('Alex Mroz', 'Former Committee Member / Strategic Planning', 'former', 'inactive', null::date, null::text),
+    ('Paul Bonorden', 'Former Committee Member', 'former', 'inactive', null::date, null::text)
+) as v(full_name, role, member_type, status, start_date, notes)
+where not exists (
+  select 1 from committee_members m
+  where lower(trim(m.full_name)) = lower(trim(v.full_name))
+);
+
+update committee_members m
+set
+  role = v.role,
+  member_type = v.member_type,
+  status = v.status,
+  start_date = coalesce(v.start_date, m.start_date),
+  notes = coalesce(v.notes, m.notes)
+from (
+  values
+    ('Ryan Caton', 'Chair', 'committee', 'active', '2026-05-01'::date, null::text),
+    ('Chris Hayes', 'Committee Member', 'committee', 'active', null::date, null::text),
+    ('Kelly Denessen', 'Committee Member', 'committee', 'active', null::date, null::text),
+    ('Lindsay Stave', 'Committee Member', 'committee', 'active', null::date, null::text),
+    ('Ally', 'Committee Member', 'committee', 'active', null::date, 'Last name unknown'),
+    ('Stacey Van de Mark', 'Board Liaison', 'board_liaison', 'active', null::date, null::text),
+    ('Dwayne Scott', 'Superintendent', 'staff', 'active', null::date, null::text),
+    ('Mike Zehr', 'Secretary / Minutes', 'staff', 'active', null::date, null::text),
+    ('Mike Slobojan', 'General Manager', 'staff', 'active', null::date, null::text),
+    ('Lucinda Hiner', 'Former Committee Member', 'former', 'inactive', null::date, null::text),
+    ('Marc Medley', 'Former Chair', 'former', 'inactive', null::date, null::text),
+    ('Alex Mroz', 'Former Committee Member / Strategic Planning', 'former', 'inactive', null::date, null::text),
+    ('Paul Bonorden', 'Former Committee Member', 'former', 'inactive', null::date, null::text)
+) as v(full_name, role, member_type, status, start_date, notes)
+where lower(trim(m.full_name)) = lower(trim(v.full_name));

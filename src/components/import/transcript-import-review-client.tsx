@@ -307,8 +307,10 @@ export function TranscriptImportReviewClient() {
               {p.role ? (
                 <span className="text-slate-500"> · {p.role}</span>
               ) : null}
-              {p.confidence === "low" ? (
-                <span className="ml-2 text-xs text-amber-700">low confidence</span>
+              {p.confidence === "low" || p.needsReview ? (
+                <span className="ml-2 text-xs text-amber-700">
+                  {p.needsReview ? "review name" : "low confidence"}
+                </span>
               ) : null}
               {p.input !== p.displayName ? (
                 <span className="block text-xs text-slate-500">

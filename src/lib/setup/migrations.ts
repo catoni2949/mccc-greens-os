@@ -1,6 +1,11 @@
 import fs from "fs";
 import path from "path";
 import { createSetupSql } from "@/lib/setup/db";
+import {
+  getSetupDbEnvDiagnostic,
+  isInvalidUrlConnectionError,
+  setupDbConnectionErrorMessage,
+} from "@/lib/setup/db-env-diagnostic";
 
 const BOOTSTRAP = `
 CREATE TABLE IF NOT EXISTS app_migrations (
@@ -23,6 +28,7 @@ export const KNOWN_MIGRATION_FILES = [
   "010_governance_synthesis.sql",
   "011_governance_artifacts_policies.sql",
   "012_import_source_excerpt.sql",
+  "013_committee_roster_types.sql",
 ] as const;
 
 export type MigrationFileStatus = {
@@ -96,7 +102,11 @@ export async function getMigrationStatus(): Promise<{
       })),
     };
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Migration status unavailable";
+    let message =
+      e instanceof Error ? e.message : "Migration status unavailable";
+    if (isInvalidUrlConnectionError(message)) {
+      message = setupDbConnectionErrorMessage(getSetupDbEnvDiagnostic());
+    }
     return {
       dbConfigured: true,
       files: files.map((id) => ({ id, applied: false })),

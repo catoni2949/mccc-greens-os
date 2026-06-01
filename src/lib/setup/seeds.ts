@@ -1,6 +1,11 @@
 import fs from "fs";
 import path from "path";
-import { createSetupSql } from "@/lib/setup/db";
+import { createSetupSql, getSetupDbUrl } from "@/lib/setup/db";
+import {
+  isInvalidUrlConnectionError,
+  setupDbConnectionErrorMessage,
+  getSetupDbEnvDiagnostic,
+} from "@/lib/setup/db-env-diagnostic";
 
 const BOOTSTRAP = `
 CREATE TABLE IF NOT EXISTS app_seeds (
@@ -29,13 +34,21 @@ export async function getSeedStatus(): Promise<{
   error?: string;
 }> {
   const files = listSeedFiles();
-  const url = process.env.SUPABASE_DB_URL?.trim();
-  if (!url) {
+  if (!getSetupDbUrl()) {
     return {
       seeds: files.map((id) => ({ id, applied: false })),
     };
   }
-  const sql = createSetupSql({ statusProbe: true });
+  let sql;
+  try {
+    sql = createSetupSql({ statusProbe: true });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Seed status unavailable";
+    return {
+      seeds: files.map((id) => ({ id, applied: false })),
+      error: message,
+    };
+  }
   try {
     await sql.unsafe(BOOTSTRAP);
     const rows = await sql<{ id: string; applied_at: Date }[]>`
@@ -50,7 +63,10 @@ export async function getSeedStatus(): Promise<{
       })),
     };
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Seed status unavailable";
+    let message = e instanceof Error ? e.message : "Seed status unavailable";
+    if (isInvalidUrlConnectionError(message)) {
+      message = setupDbConnectionErrorMessage(getSetupDbEnvDiagnostic());
+    }
     return {
       seeds: files.map((id) => ({ id, applied: false })),
       error: message,

@@ -187,12 +187,6 @@ export function MeetingCommandCenter({
           >
             Edit
           </Link>
-          <Link
-            href={`/meetings/${meeting.id}/intake`}
-            className={cn(buttonVariants({ variant: "outline" }))}
-          >
-            Transcript intake
-          </Link>
           <Button
             type="button"
             variant="outline"
@@ -290,12 +284,6 @@ export function MeetingCommandCenter({
             >
               Edit meeting
             </Link>
-            <Link
-              href={`/meetings/${meeting.id}/intake`}
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-            >
-              Transcript intake
-            </Link>
           </div>
           {memorySlots ? <div className="space-y-4 pt-2">{memorySlots}</div> : null}
         </div>
@@ -307,13 +295,13 @@ export function MeetingCommandCenter({
             <div className="py-12 text-center">
               <p className="text-slate-600">No transcript on file yet.</p>
               <Link
-                href={`/meetings/${meeting.id}/intake`}
+                href="/meetings/import"
                 className={cn(
                   buttonVariants(),
                   "mt-4 bg-green-700 text-white hover:bg-green-800"
                 )}
               >
-                Open transcript intake
+                Import Transcript
               </Link>
             </div>
           ) : editingTranscript ? (

@@ -117,6 +117,7 @@ export type CommitteeMember = {
   id: string;
   full_name: string;
   role: string | null;
+  member_type: string;
   status: string;
   email: string | null;
   phone: string | null;

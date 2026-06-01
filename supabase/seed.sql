@@ -1,2 +1,10 @@
--- Deprecated: demo seed removed. Use seed_committee_roster.sql and governance seeds only.
--- Do not run this file on production databases with real data.
+-- Intentionally empty — do not insert demo meetings here.
+--
+-- Never seed:
+--   March Greens Committee (2025-03-12)
+--   April Strategic Planning (2025-04-08)
+--   May Superintendent Sync (2025-05-06)
+--
+-- Use seed_committee_roster.sql and governance seeds via Admin → Setup.
+-- To remove legacy demo rows already in the DB: Admin → Setup → Remove demo content,
+-- or run supabase/cleanup_demo_meetings.sql

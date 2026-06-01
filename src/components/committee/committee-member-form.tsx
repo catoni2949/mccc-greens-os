@@ -5,7 +5,10 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { toastSupabaseError } from "@/lib/supabase-errors";
 import type { CommitteeMember } from "@/lib/database.types";
-import { COMMITTEE_MEMBER_STATUSES } from "@/lib/constants";
+import {
+  COMMITTEE_MEMBER_STATUSES,
+  COMMITTEE_MEMBER_TYPES,
+} from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +21,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const MEMBER_TYPE_LABELS: Record<string, string> = {
+  committee: "Committee member",
+  staff: "Staff",
+  board_liaison: "Board liaison",
+  advisor: "Advisor",
+  former: "Former member",
+};
+
 export function CommitteeMemberForm({
   member,
   onSuccess,
@@ -29,7 +40,8 @@ export function CommitteeMemberForm({
   const [form, setForm] = useState({
     full_name: member?.full_name ?? "",
     role: member?.role ?? "",
-    status: member?.status ?? "Active",
+    member_type: member?.member_type ?? "committee",
+    status: member?.status ?? "active",
     email: member?.email ?? "",
     phone: member?.phone ?? "",
     start_date: member?.start_date ?? "",
@@ -42,7 +54,8 @@ export function CommitteeMemberForm({
       setForm({
         full_name: member.full_name,
         role: member.role ?? "",
-        status: member.status,
+        member_type: member.member_type ?? "committee",
+        status: member.status ?? "active",
         email: member.email ?? "",
         phone: member.phone ?? "",
         start_date: member.start_date ?? "",
@@ -63,6 +76,7 @@ export function CommitteeMemberForm({
     const payload = {
       full_name: form.full_name.trim(),
       role: form.role || null,
+      member_type: form.member_type,
       status: form.status,
       email: form.email || null,
       phone: form.phone || null,
@@ -114,25 +128,50 @@ export function CommitteeMemberForm({
           />
         </div>
         <div className="space-y-2">
-          <Label>Status</Label>
+          <Label>Type</Label>
           <Select
-            value={form.status}
+            value={form.member_type}
             onValueChange={(v) =>
-              setForm((f) => ({ ...f, status: v ? String(v) : f.status }))
+              setForm((f) => ({
+                ...f,
+                member_type: v ? String(v) : f.member_type,
+                status:
+                  v === "former" ? "inactive" : f.status === "inactive" ? "active" : f.status,
+              }))
             }
           >
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {COMMITTEE_MEMBER_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {s}
+              {COMMITTEE_MEMBER_TYPES.map((t) => (
+                <SelectItem key={t} value={t}>
+                  {MEMBER_TYPE_LABELS[t] ?? t}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
+      </div>
+      <div className="space-y-2">
+        <Label>Status</Label>
+        <Select
+          value={form.status}
+          onValueChange={(v) =>
+            setForm((f) => ({ ...f, status: v ? String(v) : f.status }))
+          }
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {COMMITTEE_MEMBER_STATUSES.map((s) => (
+              <SelectItem key={s} value={s}>
+                {s.charAt(0).toUpperCase() + s.slice(1)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">

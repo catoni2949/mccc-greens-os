@@ -3,6 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { isBackfillAdminUser } from "@/lib/admin-access";
 import { runPendingMigrations } from "@/lib/setup/migrations";
 import { getSetupDbUrl } from "@/lib/setup/db";
+import {
+  getSetupDbEnvDiagnostic,
+  isInvalidUrlConnectionError,
+  setupDbConnectionErrorMessage,
+} from "@/lib/setup/db-env-diagnostic";
 
 export async function POST() {
   const supabase = createClient();
@@ -45,7 +50,16 @@ export async function POST() {
     }
     return NextResponse.json({ ok: true, ...result });
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Migration runner failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    let message = e instanceof Error ? e.message : "Migration runner failed";
+    if (isInvalidUrlConnectionError(message)) {
+      message = setupDbConnectionErrorMessage(getSetupDbEnvDiagnostic());
+    }
+    return NextResponse.json(
+      {
+        error: message,
+        dbEnvDiagnostic: getSetupDbEnvDiagnostic(),
+      },
+      { status: 500 }
+    );
   }
 }

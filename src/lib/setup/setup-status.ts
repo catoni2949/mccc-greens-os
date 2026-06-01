@@ -1,6 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMigrationStatus } from "@/lib/setup/migrations";
 import { getSeedStatus } from "@/lib/setup/seeds";
+import {
+  getSetupDbEnvDiagnostic,
+  getSupabaseDbUrlRuntimeProbe,
+  type SetupDbEnvDiagnostic,
+  type SupabaseDbUrlRuntimeProbe,
+} from "@/lib/setup/db-env-diagnostic";
 
 const REQUIRED_TABLES = [
   "meetings",
@@ -25,6 +31,9 @@ export type SetupStatusResponse = {
   storageOk: boolean;
   lastSynthesisAt: string | null;
   error: string | null;
+  dbEnvDiagnostic: SetupDbEnvDiagnostic | null;
+  /** Temporary: deploy-time SUPABASE_DB_URL probe (no secrets). */
+  supabaseDbUrlProbe: SupabaseDbUrlRuntimeProbe;
 };
 
 function readAppVersion(): string {
@@ -47,6 +56,8 @@ export function emptySetupStatus(error: string | null = null): SetupStatusRespon
     storageOk: false,
     lastSynthesisAt: null,
     error,
+    dbEnvDiagnostic: getSetupDbEnvDiagnostic(),
+    supabaseDbUrlProbe: getSupabaseDbUrlRuntimeProbe(),
   };
 }
 
@@ -130,6 +141,8 @@ export async function getSetupStatus(): Promise<SetupStatusResponse> {
 
   const pendingMigrations = migrations.filter((f) => !f.applied);
 
+  const dbEnvDiagnostic = getSetupDbEnvDiagnostic();
+
   return {
     appVersion: readAppVersion(),
     dbUrlConfigured,
@@ -142,6 +155,8 @@ export async function getSetupStatus(): Promise<SetupStatusResponse> {
     storageOk,
     lastSynthesisAt,
     error: errors.length ? errors.join("; ") : null,
+    dbEnvDiagnostic,
+    supabaseDbUrlProbe: getSupabaseDbUrlRuntimeProbe(),
   };
 }
 

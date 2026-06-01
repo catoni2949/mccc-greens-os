@@ -61,7 +61,8 @@ export async function applyBackfillSelections(
     const { error } = await supabase.from("committee_members").insert({
       full_name: row.full_name,
       role: row.role,
-      status: row.status ?? "Active",
+      member_type: "committee",
+      status: row.status ?? "active",
       email: row.email,
       notes: row.notes,
     });

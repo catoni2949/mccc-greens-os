@@ -39,11 +39,14 @@ export const ACTION_CATEGORIES = [
 ] as const;
 
 export const ACTION_OWNERS = [
-  "Ryan",
-  "Dwayne",
+  "Ryan Caton",
+  "Dwayne Scott",
+  "Chris Hayes",
+  "Kelly Denessen",
+  "Lindsay Stave",
+  "Mike Zehr",
+  "Stacey Van de Mark",
   "Committee",
-  "Mike",
-  "Stacey",
 ] as const;
 
 export const PROJECT_CATEGORIES = [
@@ -167,7 +170,15 @@ export const CAPITAL_STATUSES = [
   "Cancelled",
 ] as const;
 
-export const COMMITTEE_MEMBER_STATUSES = ["Active", "Inactive", "Alumni"] as const;
+export const COMMITTEE_MEMBER_STATUSES = ["active", "inactive"] as const;
+
+export const COMMITTEE_MEMBER_TYPES = [
+  "committee",
+  "staff",
+  "board_liaison",
+  "advisor",
+  "former",
+] as const;
 
 export const FEEDBACK_CATEGORIES = [
   "Course Conditions",

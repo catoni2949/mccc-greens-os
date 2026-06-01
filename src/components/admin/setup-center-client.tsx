@@ -5,6 +5,25 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
+type DbEnvDiagnostic = {
+  expectedVariable: string;
+  variables: { name: string; present: boolean }[];
+  connectionUrlParse: "ok" | "failed" | "not_configured";
+  parseHint: string | null;
+  summaryLines: string[];
+};
+
+type SupabaseDbUrlProbe = {
+  supabaseDbUrlPresent: boolean;
+  supabaseDbUrlLength: number;
+  supabaseDbUrlStartsWithPostgres: boolean;
+  supabaseDbUrlStartsWithPostgresql: boolean;
+  parseSucceeded: boolean;
+  parseError: string | null;
+  hostname: string | null;
+  port: string | null;
+};
+
 type SetupStatus = {
   appVersion: string;
   dbUrlConfigured: boolean;
@@ -17,6 +36,8 @@ type SetupStatus = {
   storageOk: boolean;
   lastSynthesisAt: string | null;
   error: string | null;
+  dbEnvDiagnostic: DbEnvDiagnostic | null;
+  supabaseDbUrlProbe: SupabaseDbUrlProbe | null;
 };
 
 const FALLBACK_STATUS: SetupStatus = {
@@ -31,6 +52,8 @@ const FALLBACK_STATUS: SetupStatus = {
   storageOk: false,
   lastSynthesisAt: null,
   error: "Could not load setup status",
+  dbEnvDiagnostic: null,
+  supabaseDbUrlProbe: null,
 };
 
 function normalizeStatus(data: unknown): SetupStatus {
@@ -53,6 +76,14 @@ function normalizeStatus(data: unknown): SetupStatus {
     lastSynthesisAt:
       typeof d.lastSynthesisAt === "string" ? d.lastSynthesisAt : null,
     error: typeof d.error === "string" ? d.error : null,
+    dbEnvDiagnostic:
+      d.dbEnvDiagnostic && typeof d.dbEnvDiagnostic === "object"
+        ? (d.dbEnvDiagnostic as DbEnvDiagnostic)
+        : null,
+    supabaseDbUrlProbe:
+      d.supabaseDbUrlProbe && typeof d.supabaseDbUrlProbe === "object"
+        ? (d.supabaseDbUrlProbe as SupabaseDbUrlProbe)
+        : null,
   };
 }
 
@@ -156,7 +187,59 @@ export function SetupCenterClient() {
         </div>
       )}
 
-      {!s.dbUrlConfigured && (
+      {s.supabaseDbUrlProbe && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">
+          <p className="font-medium">SUPABASE_DB_URL runtime probe</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Temporary deploy diagnostic — no password or full URL returned.
+          </p>
+          <ul className="mt-3 space-y-1 font-mono text-xs">
+            <li>
+              supabaseDbUrlPresent:{" "}
+              {String(s.supabaseDbUrlProbe.supabaseDbUrlPresent)}
+            </li>
+            <li>
+              supabaseDbUrlLength: {s.supabaseDbUrlProbe.supabaseDbUrlLength}
+            </li>
+            <li>
+              supabaseDbUrlStartsWithPostgres:{" "}
+              {String(s.supabaseDbUrlProbe.supabaseDbUrlStartsWithPostgres)}
+            </li>
+            <li>
+              supabaseDbUrlStartsWithPostgresql:{" "}
+              {String(s.supabaseDbUrlProbe.supabaseDbUrlStartsWithPostgresql)}
+            </li>
+            <li>
+              parseSucceeded: {String(s.supabaseDbUrlProbe.parseSucceeded)}
+            </li>
+            <li>
+              parseError:{" "}
+              {s.supabaseDbUrlProbe.parseError ?? "null"}
+            </li>
+            <li>hostname: {s.supabaseDbUrlProbe.hostname ?? "null"}</li>
+            <li>port: {s.supabaseDbUrlProbe.port ?? "null"}</li>
+          </ul>
+        </div>
+      )}
+
+      {s.dbEnvDiagnostic &&
+        s.dbEnvDiagnostic.connectionUrlParse !== "ok" && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <p className="font-medium">Database connection (migrations)</p>
+            <p className="mt-2">
+              Expected env:{" "}
+              <code className="text-xs">{s.dbEnvDiagnostic.expectedVariable}</code>
+              . The <code className="text-xs">postgres</code> client only uses that
+              variable (not POSTGRES_URL or DATABASE_URL unless you copy the URI
+              there).
+            </p>
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-white/80 p-3 font-mono text-xs text-slate-800">
+              {s.dbEnvDiagnostic.summaryLines.join("\n")}
+            </pre>
+          </div>
+        )}
+
+      {!s.dbUrlConfigured && !s.dbEnvDiagnostic && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           <p className="font-medium">Automatic migrations are not configured.</p>
           <p className="mt-2">
@@ -217,7 +300,11 @@ export function SetupCenterClient() {
         </ul>
         <Button
           type="button"
-          disabled={!s.dbUrlConfigured || busy !== null}
+          disabled={
+            !s.dbUrlConfigured ||
+            s.dbEnvDiagnostic?.connectionUrlParse !== "ok" ||
+            busy !== null
+          }
           onClick={() =>
             action(
               "migrations",
@@ -248,7 +335,11 @@ export function SetupCenterClient() {
           <Button
             type="button"
             variant="outline"
-            disabled={!s.dbUrlConfigured || busy !== null}
+            disabled={
+              !s.dbUrlConfigured ||
+              s.dbEnvDiagnostic?.connectionUrlParse !== "ok" ||
+              busy !== null
+            }
             onClick={() =>
               action(
                 "seeds",
@@ -267,7 +358,11 @@ export function SetupCenterClient() {
           <Button
             type="button"
             variant="outline"
-            disabled={!s.dbUrlConfigured || busy !== null}
+            disabled={
+              !s.dbUrlConfigured ||
+              s.dbEnvDiagnostic?.connectionUrlParse !== "ok" ||
+              busy !== null
+            }
             onClick={() => {
               if (!confirm("Re-run all governance seeds? (idempotent upserts)")) return;
               action(
@@ -285,6 +380,41 @@ export function SetupCenterClient() {
             Re-run seeds (confirm)
           </Button>
         </div>
+      </section>
+
+      <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+        <h2 className="mb-3 text-sm font-semibold uppercase text-slate-500">
+          Demo content
+        </h2>
+        <p className="mb-4 text-sm text-slate-600">
+          Removes legacy demo meetings (March/April/May 2025 sample titles), fake
+          committee names (Ryan Mitchell, Dwayne Carter, etc.), and related
+          topics, actions, and mentions. Real roster and imported meetings are not
+          affected.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy !== null}
+          className="border-amber-300 text-amber-950 hover:bg-amber-50"
+          onClick={() => {
+            if (
+              !confirm(
+                "Remove demo content?\n\nThis deletes only the known March Greens Committee, April Strategic Planning, and May Superintendent Sync demo meetings (exact title + date) and related records."
+              )
+            ) {
+              return;
+            }
+            action(
+              "cleanup-demo",
+              "/api/admin/setup/cleanup-demo",
+              { method: "POST" },
+              "Demo content removed"
+            );
+          }}
+        >
+          {busy === "cleanup-demo" ? "Removing…" : "Remove demo content"}
+        </Button>
       </section>
 
       <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">

@@ -4,25 +4,51 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { toastSupabaseError } from "@/lib/supabase-errors";
 import type { CommitteeMember } from "@/lib/database.types";
-import { StatusBadge } from "@/lib/status-badge";
 import { PageHeader } from "@/components/page-header";
 import { CommitteeMemberForm } from "@/components/committee/committee-member-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-import { matchesStatusFilter, searchMatchesTitle } from "@/lib/list-filters";
+import {
+  displayMemberStatus,
+  groupMembersForDisplay,
+  isActiveRosterMember,
+} from "@/lib/committee/roster";
+function RosterRow({
+  member,
+  onEdit,
+}: {
+  member: CommitteeMember;
+  onEdit: (m: CommitteeMember) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onEdit(member)}
+      className="flex w-full items-center justify-between border-b border-slate-100 px-4 py-3.5 text-left last:border-0 hover:bg-slate-50/80"
+    >
+      <div className="min-w-0 pr-3">
+        <p className="font-medium text-slate-900">{member.full_name}</p>
+        <p className="text-sm text-slate-500">{member.role ?? "—"}</p>
+      </div>
+      <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-slate-400">
+        {displayMemberStatus(member.status)}
+      </span>
+    </button>
+  );
+}
 
 export default function CommitteePage() {
   const [members, setMembers] = useState<CommitteeMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [showFormer, setShowFormer] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CommitteeMember | null>(null);
 
@@ -32,7 +58,7 @@ export default function CommitteePage() {
     const { data, error } = await supabase
       .from("committee_members")
       .select("*")
-      .order("status")
+      .order("member_type")
       .order("full_name");
     if (toastSupabaseError(error)) {
       setLoading(false);
@@ -46,16 +72,13 @@ export default function CommitteePage() {
     load();
   }, [load]);
 
-  const filtered = useMemo(() => {
-    return members.filter((m) => {
-      if (!searchMatchesTitle(m.full_name, search)) return false;
-      if (!matchesStatusFilter(m.status, statusFilter)) return false;
-      return true;
-    });
-  }, [members, search, statusFilter]);
+  const sections = useMemo(
+    () => groupMembersForDisplay(members, { showFormer, search }),
+    [members, showFormer, search]
+  );
 
-  const statuses = useMemo(
-    () => ["All", ...Array.from(new Set(members.map((m) => m.status)))],
+  const activeCount = useMemo(
+    () => members.filter((m) => isActiveRosterMember(m)).length,
     [members]
   );
 
@@ -63,8 +86,14 @@ export default function CommitteePage() {
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Committee" />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Input
+          placeholder="Search…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="max-w-md bg-white"
+        />
         <Button
-          className="bg-green-700 text-white hover:bg-green-800 sm:order-2"
+          className="bg-green-700 text-white hover:bg-green-800 sm:shrink-0"
           onClick={() => {
             setEditing(null);
             setDialogOpen(true);
@@ -72,61 +101,59 @@ export default function CommitteePage() {
         >
           Add Member
         </Button>
-        <Input
-          placeholder="Search members…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-md bg-white"
+      </div>
+
+      <div className="mb-4 flex items-center gap-2">
+        <input
+          id="show-former"
+          type="checkbox"
+          checked={showFormer}
+          onChange={(e) => setShowFormer(e.target.checked)}
+          className="rounded border-slate-300"
         />
+        <Label htmlFor="show-former" className="cursor-pointer text-sm text-slate-700">
+          Show Former Members
+        </Label>
       </div>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {statuses.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => setStatusFilter(s)}
-            className={cn(
-              "rounded-full px-3 py-1 text-sm font-medium",
-              statusFilter === s
-                ? "bg-green-700 text-white"
-                : "bg-white text-slate-600 ring-1 ring-slate-200"
-            )}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+
       {loading ? (
         <p className="text-slate-500">Loading…</p>
-      ) : filtered.length === 0 ? (
+      ) : sections.length === 0 ? (
         <div className="rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200/80">
           <p className="text-slate-600">No committee roster yet.</p>
           <p className="mt-2 text-sm text-slate-500">
-            Run committee roster seed from System setup, or add members below.
+            Run the committee roster seed from Admin → Setup, or add members below.
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-200/80 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80">
-          {filtered.map((m) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(m);
-                  setDialogOpen(true);
-                }}
-                className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-slate-50"
-              >
-                <div>
-                  <p className="font-medium text-slate-900">{m.full_name}</p>
-                  <p className="text-sm text-slate-500">{m.role ?? "—"}</p>
-                </div>
-                <StatusBadge status={m.status} />
-              </button>
-            </li>
+        <div className="space-y-6">
+          {sections.map((section) => (
+            <section key={section.sectionLabel}>
+              <h2 className="mb-2 px-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {section.sectionLabel}
+              </h2>
+              <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80">
+                {section.members.map((m) => (
+                  <RosterRow
+                    key={m.id}
+                    member={m}
+                    onEdit={(member) => {
+                      setEditing(member);
+                      setDialogOpen(true);
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
-        </ul>
+          {!showFormer && activeCount > 0 ? (
+            <p className="px-4 text-center text-xs text-slate-500">
+              {activeCount} active · former members hidden
+            </p>
+          ) : null}
+        </div>
       )}
+
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>

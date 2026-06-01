@@ -2,28 +2,84 @@ export type KnownPerson = {
   canonicalName: string;
   role: string;
   aliases: string[];
+  /** First names that are ambiguous alone (e.g. two Mikes on roster). */
+  ambiguousFirstName?: boolean;
 };
 
 export const KNOWN_COMMITTEE_PEOPLE: KnownPerson[] = [
   {
     canonicalName: "Ryan Caton",
     role: "Chair",
-    aliases: ["ryan", "ryan caton", "chair ryan", "greens chair"],
+    aliases: ["ryan caton", "ryan", "chair ryan", "greens chair"],
   },
   {
-    canonicalName: "Dwayne",
-    role: "Superintendent",
-    aliases: ["dwayne", "superintendent dwayne", "super"],
+    canonicalName: "Chris Hayes",
+    role: "Committee Member",
+    aliases: ["chris hayes", "chris"],
   },
   {
-    canonicalName: "Stacey",
+    canonicalName: "Kelly Denessen",
+    role: "Committee Member",
+    aliases: ["kelly denessen", "kelly"],
+  },
+  {
+    canonicalName: "Lindsay Stave",
+    role: "Committee Member",
+    aliases: ["lindsay stave", "lindsay"],
+  },
+  {
+    canonicalName: "Ally",
+    role: "Committee Member",
+    aliases: ["ally"],
+    ambiguousFirstName: true,
+  },
+  {
+    canonicalName: "Stacey Van de Mark",
     role: "Board Liaison",
-    aliases: ["stacey", "board liaison stacey"],
+    aliases: [
+      "stacey van de mark",
+      "stacey vandermark",
+      "van de mark",
+      "board liaison stacey",
+    ],
+  },
+  {
+    canonicalName: "Dwayne Scott",
+    role: "Superintendent",
+    aliases: ["dwayne scott", "superintendent dwayne"],
+    ambiguousFirstName: true,
   },
   {
     canonicalName: "Mike Zehr",
     role: "Secretary / Minutes",
-    aliases: ["mike", "mike zehr", "zehr", "minutes", "secretary"],
+    aliases: ["mike zehr", "zehr", "minutes", "secretary mike zehr"],
+    ambiguousFirstName: true,
+  },
+  {
+    canonicalName: "Mike Slobojan",
+    role: "General Manager",
+    aliases: ["mike slobojan", "general manager mike slobojan"],
+    ambiguousFirstName: true,
+  },
+  {
+    canonicalName: "Lucinda Hiner",
+    role: "Former Committee Member",
+    aliases: ["lucinda hiner", "lucinda"],
+  },
+  {
+    canonicalName: "Marc Medley",
+    role: "Former Chair",
+    aliases: ["marc medley", "marc"],
+  },
+  {
+    canonicalName: "Alex Mroz",
+    role: "Former Committee Member",
+    aliases: ["alex mroz", "alex"],
+  },
+  {
+    canonicalName: "Paul Bonorden",
+    role: "Former Committee Member",
+    aliases: ["paul bonorden", "paul"],
   },
 ];
 
@@ -32,6 +88,7 @@ export type NormalizedPerson = {
   displayName: string;
   role: string | null;
   confidence: "high" | "low";
+  needsReview?: boolean;
 };
 
 function norm(s: string) {
@@ -58,7 +115,7 @@ export function normalizePerson(raw: string): NormalizedPerson {
       };
     }
     for (const alias of person.aliases) {
-      if (key === alias || (alias.length > 3 && key.includes(alias))) {
+      if (key === alias || (alias.length > 4 && key.includes(alias))) {
         return {
           input,
           displayName: person.canonicalName,
@@ -69,18 +126,30 @@ export function normalizePerson(raw: string): NormalizedPerson {
     }
   }
 
-  // Partial first-name only — low confidence, do not invent surnames
   const first = key.split(" ")[0];
-  for (const person of KNOWN_COMMITTEE_PEOPLE) {
-    const canonFirst = norm(person.canonicalName).split(" ")[0];
-    if (first === canonFirst && !input.includes(" ")) {
-      return {
-        input,
-        displayName: input,
-        role: person.role,
-        confidence: "low",
-      };
-    }
+  const firstOnly = !input.includes(" ");
+  const matches = KNOWN_COMMITTEE_PEOPLE.filter(
+    (p) => norm(p.canonicalName).split(" ")[0] === first
+  );
+
+  if (firstOnly && matches.length === 1 && !matches[0].ambiguousFirstName) {
+    return {
+      input,
+      displayName: matches[0].canonicalName,
+      role: matches[0].role,
+      confidence: "low",
+      needsReview: true,
+    };
+  }
+
+  if (firstOnly && matches.length > 0) {
+    return {
+      input,
+      displayName: input,
+      role: matches.length === 1 ? matches[0].role : null,
+      confidence: "low",
+      needsReview: true,
+    };
   }
 
   return {
@@ -88,5 +157,6 @@ export function normalizePerson(raw: string): NormalizedPerson {
     displayName: input,
     role: null,
     confidence: "low",
+    needsReview: firstOnly,
   };
 }

@@ -23,9 +23,13 @@ export default async function MeetingIntakePage({
 
   return (
     <div>
-      <PageHeader title="Meeting Transcript Intake" />
-      <p className="-mt-4 mb-6 text-sm text-slate-500">
-        {meeting.title} · {formatDate(meeting.meeting_date)}
+      <PageHeader title="Import Transcript" />
+      <p className="-mt-4 mb-2 max-w-2xl text-base text-slate-500">
+        Upload transcript, email, or meeting notes for extraction and review.
+      </p>
+      <p className="mb-6 text-sm text-slate-500">
+        {meeting.title} · {formatDate(meeting.meeting_date)} — save raw transcript
+        to this meeting below, or use the full import flow from Meetings.
       </p>
       <MeetingTranscriptIntakeClient meeting={meeting} />
     </div>

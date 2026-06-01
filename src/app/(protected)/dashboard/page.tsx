@@ -64,13 +64,12 @@ export default async function DashboardPage() {
       </header>
 
       <ExecutiveSummaryCard
-        title="Import meeting source"
-        subtitle="Transcript, email, or notes"
+        title="Import Transcript"
+        subtitle="Extraction and review"
         href="/meetings/import"
       >
         <p className="text-sm text-slate-600">
-          Extract actions, decisions, and topics with source evidence—review before
-          save.
+          Upload transcript, email, or meeting notes for extraction and review.
         </p>
       </ExecutiveSummaryCard>
 

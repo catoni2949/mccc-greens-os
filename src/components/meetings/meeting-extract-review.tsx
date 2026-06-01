@@ -336,7 +336,7 @@ export function MeetingExtractReview({ meeting }: { meeting: Meeting }) {
         <h2 className="text-sm font-semibold text-slate-700">Transcript preview</h2>
         <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap text-xs text-slate-600">
           {meeting.raw_transcript?.slice(0, 2000) ||
-            "(No transcript — use intake first)"}
+            "(No transcript — import or paste transcript first)"}
           {(meeting.raw_transcript?.length ?? 0) > 2000 ? "…" : ""}
         </pre>
         <Button
