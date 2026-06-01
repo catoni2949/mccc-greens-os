@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, todayIsoDate } from "@/lib/format";
 import { ExecutiveSummaryCard } from "@/components/executive-summary-card";
 import type { ActionItem, Meeting, StrategicProject } from "@/lib/database.types";
+import { isClosedOperationalStatus } from "@/lib/operations/action-lifecycle";
 
 export default async function DashboardPage() {
   const supabase = createClient();
@@ -31,7 +32,7 @@ export default async function DashboardPage() {
   ]);
 
   const openActions = ((actionsRes.data ?? []) as ActionItem[]).filter(
-    (a) => a.status?.toLowerCase() !== "completed"
+    (a) => !isClosedOperationalStatus(a.status)
   );
   const aging = openActions
     .filter((a) => (a.due_date && a.due_date < today) || a.priority === "High")

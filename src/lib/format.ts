@@ -22,11 +22,13 @@ export function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+import { isArchivedStatus, isCompletedStatus } from "@/lib/operations/action-lifecycle";
+
 export function isOverdue(
   dueDate: string | null | undefined,
   status: string
 ): boolean {
-  if (!dueDate || status === "Completed") return false;
+  if (!dueDate || isCompletedStatus(status) || isArchivedStatus(status)) return false;
   return dueDate < todayIsoDate();
 }
 

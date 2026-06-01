@@ -30,13 +30,15 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
+  isArchivedStatus,
+  isClosedOperationalStatus,
   isCompletedStatus,
   isHighPriority,
   matchesStatusFilter,
   searchMatchesTitle,
 } from "@/lib/list-filters";
 
-type Tab = "open" | "high" | "board" | "overdue" | "completed";
+type Tab = "open" | "high" | "board" | "overdue" | "completed" | "archived";
 
 const statusFilterOptions = [
   "All",
@@ -122,18 +124,24 @@ export default function ActionsPage() {
         return false;
 
       if (tab === "open") {
-        if (isCompletedStatus(item.status)) return false;
+        if (isClosedOperationalStatus(item.status)) return false;
         if (!matchesStatusFilter(item.status, statusFilter)) return false;
         return true;
       }
       if (tab === "high") {
-        return isHighPriority(item.priority) && !isCompletedStatus(item.status);
+        return (
+          isHighPriority(item.priority) &&
+          !isClosedOperationalStatus(item.status)
+        );
       }
       if (tab === "board") {
-        return item.board_relevance && !isCompletedStatus(item.status);
+        return item.board_relevance && !isClosedOperationalStatus(item.status);
       }
       if (tab === "overdue") {
         return actionIsOverdue(item.due_date, item.status);
+      }
+      if (tab === "archived") {
+        return isArchivedStatus(item.status);
       }
       return isCompletedStatus(item.status);
     });
@@ -152,6 +160,9 @@ export default function ActionsPage() {
     const payload: Record<string, unknown> = { status };
     if (status.toLowerCase() === "completed") {
       payload.completed_at = new Date().toISOString();
+    }
+    if (status.toLowerCase() === "archived") {
+      payload.archived_at = new Date().toISOString();
     }
     const { error } = await supabase
       .from("action_items")
@@ -196,6 +207,7 @@ export default function ActionsPage() {
               ["board", "Board Relevant"],
               ["overdue", "Overdue"],
               ["completed", "Completed"],
+              ["archived", "Archived"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -410,9 +422,9 @@ export default function ActionsPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => openEdit(item)}
+                        onClick={() => quickStatus(item.id, "Archived")}
                       >
-                        Edit
+                        Archive
                       </Button>
                     </div>
                   </td>

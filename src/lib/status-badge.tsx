@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { isArchivedStatus, isCompletedStatus } from "@/lib/operations/action-lifecycle";
 import type { VariantProps } from "class-variance-authority";
 
 type BadgeVariant = NonNullable<
@@ -10,8 +11,9 @@ export function statusBadgeVariant(
   status: string,
   priority?: string
 ): BadgeVariant {
-  if (priority === "High" && status !== "Completed") return "destructive";
-  if (status === "Completed") return "secondary";
+  if (priority === "High" && !isCompletedStatus(status) && !isArchivedStatus(status))
+    return "destructive";
+  if (status === "Completed" || status === "Archived") return "secondary";
   if (status === "In Progress") return "outline";
   if (status === "High" || status === "High Priority") return "destructive";
   return "default";
@@ -31,12 +33,14 @@ export function StatusBadge({
     <Badge
       variant={variant}
       className={
-        status === "Completed"
+        isCompletedStatus(status)
           ? cn(
               "border-emerald-200 bg-emerald-50 text-emerald-800",
               className
             )
-          : className
+          : isArchivedStatus(status)
+            ? cn("border-slate-200 bg-slate-100 text-slate-600", className)
+            : className
       }
     >
       {status}

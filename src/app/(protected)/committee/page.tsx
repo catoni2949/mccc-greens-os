@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { toastSupabaseError } from "@/lib/supabase-errors";
@@ -20,6 +21,8 @@ import {
   groupMembersForDisplay,
   isActiveRosterMember,
 } from "@/lib/committee/roster";
+import { defaultLifecycleStageForMember, displayLifecycleStage } from "@/lib/committee/lifecycle";
+
 function RosterRow({
   member,
   onEdit,
@@ -27,6 +30,7 @@ function RosterRow({
   member: CommitteeMember;
   onEdit: (m: CommitteeMember) => void;
 }) {
+  const stage = displayLifecycleStage(defaultLifecycleStageForMember(member));
   return (
     <button
       type="button"
@@ -37,9 +41,12 @@ function RosterRow({
         <p className="font-medium text-slate-900">{member.full_name}</p>
         <p className="text-sm text-slate-500">{member.role ?? "—"}</p>
       </div>
-      <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-slate-400">
-        {displayMemberStatus(member.status)}
-      </span>
+      <div className="shrink-0 text-right">
+        <p className="text-xs font-medium text-slate-600">{stage}</p>
+        <p className="text-xs uppercase tracking-wide text-slate-400">
+          {displayMemberStatus(member.status)}
+        </p>
+      </div>
     </button>
   );
 }
@@ -85,6 +92,14 @@ export default function CommitteePage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Committee" />
+      <p className="-mt-4 mb-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+        <Link href="/committee/operations" className="text-green-700 hover:underline">
+          Operations hub
+        </Link>
+        <Link href="/committee/lifecycle" className="text-green-700 hover:underline">
+          Lifecycle cases
+        </Link>
+      </p>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Input
           placeholder="Search…"

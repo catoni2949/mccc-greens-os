@@ -83,11 +83,10 @@ export function ActionItemForm({
     }
     setSaving(true);
     const supabase = createClient();
-    const markCompleted = form.status === "Completed";
     const payload = {
       title: form.title.trim(),
       owner: form.owner || null,
-      status: markCompleted ? "Completed" : form.status,
+      status: form.status,
       priority: form.priority,
       category: form.category || null,
       due_date: form.due_date || null,
@@ -96,11 +95,14 @@ export function ActionItemForm({
       source_meeting_id: form.source_meeting_id || null,
       linked_project_id: form.linked_project_id || null,
       notes: form.notes || null,
-      completed_at: markCompleted
-        ? new Date().toISOString()
-        : form.status !== "Completed"
-          ? null
-          : item?.completed_at ?? null,
+      completed_at:
+        form.status === "Completed"
+          ? item?.completed_at ?? new Date().toISOString()
+          : null,
+      archived_at:
+        form.status === "Archived"
+          ? item?.archived_at ?? new Date().toISOString()
+          : null,
     };
 
     if (item?.id) {

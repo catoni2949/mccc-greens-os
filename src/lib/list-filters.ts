@@ -18,9 +18,12 @@ export function matchesStatusFilter(
   return (value ?? "").trim().toLowerCase() === f;
 }
 
-export function isCompletedStatus(status: string | null | undefined): boolean {
-  return (status ?? "").trim().toLowerCase() === "completed";
-}
+export {
+  isArchivedStatus,
+  isClosedOperationalStatus,
+  isCompletedStatus,
+  isOperationalActionStatus,
+} from "@/lib/operations/action-lifecycle";
 
 export function isHighPriority(priority: string | null | undefined): boolean {
   return (priority ?? "").trim().toLowerCase() === "high";

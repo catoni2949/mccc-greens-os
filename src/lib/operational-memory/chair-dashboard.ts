@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { actionIsOverdue } from "@/lib/action-workflow";
+import { isClosedOperationalStatus } from "@/lib/operations/action-lifecycle";
 import type { ActionItem, CapitalItem, Meeting, StrategicProject, TreeItem } from "@/lib/database.types";
 import { findRelatedHistory } from "@/lib/operational-memory/related-history";
 
@@ -30,7 +31,7 @@ export async function buildChairDashboard(
   const projects = (projectsRes.data ?? []) as StrategicProject[];
   const capital = (capitalRes.data ?? []) as CapitalItem[];
 
-  const open = actions.filter((a) => a.status?.toLowerCase() !== "completed");
+  const open = actions.filter((a) => !isClosedOperationalStatus(a.status));
   const overdue = open.filter((a) => actionIsOverdue(a.due_date, a.status));
   const boardPrep = open.filter((a) => a.board_relevance);
 
@@ -152,14 +153,15 @@ export async function buildMeetingPrepTopics(
 ): Promise<{ label: string; href: string; reason: string }[]> {
   const topics: { label: string; href: string; reason: string }[] = [];
 
-  const { data: openActions } = await supabase
+  const { data: actionRows } = await supabase
     .from("action_items")
     .select("*")
-    .neq("status", "Completed")
     .order("updated_at", { ascending: false })
-    .limit(40);
+    .limit(60);
 
-  for (const a of (openActions ?? []) as ActionItem[]) {
+  for (const a of ((actionRows ?? []) as ActionItem[]).filter(
+    (x) => !isClosedOperationalStatus(x.status)
+  )) {
     if (a.board_relevance) {
       topics.push({
         label: a.title,

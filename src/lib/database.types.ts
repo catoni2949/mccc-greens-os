@@ -30,7 +30,9 @@ export type ActionItem = {
   linked_project_id: string | null;
   board_relevance: boolean;
   notes: string | null;
+  source_excerpt: string | null;
   completed_at: string | null;
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -118,12 +120,28 @@ export type CommitteeMember = {
   full_name: string;
   role: string | null;
   member_type: string;
+  lifecycle_stage: string | null;
   status: string;
   email: string | null;
   phone: string | null;
   notes: string | null;
   start_date: string | null;
   end_date: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CommitteeLifecycleCase = {
+  id: string;
+  case_type: string;
+  lifecycle_stage: string;
+  case_status: string;
+  committee_member_id: string | null;
+  subject_name: string;
+  chair_transition_id: string | null;
+  effective_date: string | null;
+  summary: string | null;
+  notes: string | null;
   created_at: string;
   updated_at: string;
 };

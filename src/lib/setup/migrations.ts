@@ -29,6 +29,7 @@ export const KNOWN_MIGRATION_FILES = [
   "011_governance_artifacts_policies.sql",
   "012_import_source_excerpt.sql",
   "013_committee_roster_types.sql",
+  "014_committee_lifecycle_operations.sql",
 ] as const;
 
 export type MigrationFileStatus = {

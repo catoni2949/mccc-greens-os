@@ -1,11 +1,13 @@
 import { todayIsoDate } from "@/lib/format";
 import { isCompletedStatus, isHighPriority } from "@/lib/list-filters";
+import { isArchivedStatus } from "@/lib/operations/action-lifecycle";
 
 export function actionIsOverdue(
   dueDate: string | null | undefined,
   status: string | null | undefined
 ): boolean {
-  if (!dueDate || isCompletedStatus(status)) return false;
+  if (!dueDate || isCompletedStatus(status) || isArchivedStatus(status))
+    return false;
   return dueDate < todayIsoDate();
 }
 

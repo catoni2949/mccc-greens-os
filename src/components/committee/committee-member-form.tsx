@@ -9,6 +9,11 @@ import {
   COMMITTEE_MEMBER_STATUSES,
   COMMITTEE_MEMBER_TYPES,
 } from "@/lib/constants";
+import {
+  COMMITTEE_LIFECYCLE_STAGES,
+  LIFECYCLE_STAGE_LABELS,
+  type CommitteeLifecycleStage,
+} from "@/lib/committee/lifecycle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,6 +46,7 @@ export function CommitteeMemberForm({
     full_name: member?.full_name ?? "",
     role: member?.role ?? "",
     member_type: member?.member_type ?? "committee",
+    lifecycle_stage: (member?.lifecycle_stage ?? "active_member") as CommitteeLifecycleStage,
     status: member?.status ?? "active",
     email: member?.email ?? "",
     phone: member?.phone ?? "",
@@ -55,6 +61,7 @@ export function CommitteeMemberForm({
         full_name: member.full_name,
         role: member.role ?? "",
         member_type: member.member_type ?? "committee",
+        lifecycle_stage: (member.lifecycle_stage ?? "active_member") as CommitteeLifecycleStage,
         status: member.status ?? "active",
         email: member.email ?? "",
         phone: member.phone ?? "",
@@ -73,10 +80,14 @@ export function CommitteeMemberForm({
     }
     setSaving(true);
     const supabase = createClient();
+    const lifecycle_stage =
+      form.member_type === "former" ? "former_member" : form.lifecycle_stage;
+
     const payload = {
       full_name: form.full_name.trim(),
       role: form.role || null,
       member_type: form.member_type,
+      lifecycle_stage,
       status: form.status,
       email: form.email || null,
       phone: form.phone || null,
@@ -135,6 +146,12 @@ export function CommitteeMemberForm({
               setForm((f) => ({
                 ...f,
                 member_type: v ? String(v) : f.member_type,
+                lifecycle_stage:
+                  v === "former"
+                    ? "former_member"
+                    : f.lifecycle_stage === "former_member"
+                      ? "active_member"
+                      : f.lifecycle_stage,
                 status:
                   v === "former" ? "inactive" : f.status === "inactive" ? "active" : f.status,
               }))
@@ -152,6 +169,30 @@ export function CommitteeMemberForm({
             </SelectContent>
           </Select>
         </div>
+      </div>
+      <div className="space-y-2">
+        <Label>Lifecycle stage</Label>
+        <Select
+          value={form.lifecycle_stage}
+          onValueChange={(v) =>
+            setForm((f) => ({
+              ...f,
+              lifecycle_stage: (v ? String(v) : f.lifecycle_stage) as CommitteeLifecycleStage,
+            }))
+          }
+          disabled={form.member_type === "former"}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {COMMITTEE_LIFECYCLE_STAGES.map((s) => (
+              <SelectItem key={s} value={s}>
+                {LIFECYCLE_STAGE_LABELS[s]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div className="space-y-2">
         <Label>Status</Label>

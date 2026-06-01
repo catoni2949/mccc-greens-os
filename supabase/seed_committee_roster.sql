@@ -59,3 +59,11 @@ from (
     ('Paul Bonorden', 'Former Committee Member', 'former', 'inactive', null::date, null::text)
 ) as v(full_name, role, member_type, status, start_date, notes)
 where lower(trim(m.full_name)) = lower(trim(v.full_name));
+
+update committee_members
+set lifecycle_stage = 'former_member'
+where member_type = 'former' and (lifecycle_stage is null or lifecycle_stage = 'active_member');
+
+update committee_members
+set lifecycle_stage = 'active_member'
+where member_type <> 'former' and lifecycle_stage is null;

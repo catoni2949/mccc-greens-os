@@ -32,7 +32,7 @@ export const PRIMARY_NAV: {
     matchPrefixes: ["/course-plan", "/strategic-plan", "/trees", "/capital"],
   },
   {
-    href: "/committee",
+    href: "/committee/operations",
     label: "Committee",
     icon: Users,
     matchPrefixes: ["/committee"],

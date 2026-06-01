@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatDate } from "@/lib/format";
 import type { ActionItem, CapitalItem, Meeting, StrategicProject, TreeItem } from "@/lib/database.types";
+import { isClosedOperationalStatus } from "@/lib/operations/action-lifecycle";
 
 export async function buildBoardPacketMarkdown(
   supabase: SupabaseClient,
@@ -28,14 +29,15 @@ export async function buildBoardPacketMarkdown(
       supabase
         .from("action_items")
         .select("*")
-        .neq("status", "Completed")
         .order("due_date", { ascending: true, nullsFirst: false })
-        .limit(30),
+        .limit(60),
       supabase.from("member_feedback").select("*").eq("status", "Open").limit(15),
     ]);
 
   const meetingActions = (actionsRes.data ?? []) as ActionItem[];
-  const openActions = (openActionsRes.data ?? []) as ActionItem[];
+  const openActions = ((openActionsRes.data ?? []) as ActionItem[])
+    .filter((a) => !isClosedOperationalStatus(a.status))
+    .slice(0, 30);
   const trees = (treesRes.data ?? []) as TreeItem[];
   const capital = (capitalRes.data ?? []) as CapitalItem[];
   const projects = (projectsRes.data ?? []) as StrategicProject[];

@@ -25,7 +25,11 @@ export default async function GovernanceTransitionPage() {
       <PageHeader title="Chair transition" />
       <p className="-mt-4 mb-6 max-w-2xl text-sm text-slate-600">
         Succession is institutional, not personal. Record handoffs so the next chair
-        inherits context, not inbox archaeology.
+        inherits context, not inbox archaeology. Track active succession in{" "}
+        <Link href="/committee/lifecycle?type=succession" className="text-green-700 hover:underline">
+          Committee lifecycle
+        </Link>
+        .
       </p>
       <Link href="/governance" className="text-sm text-green-700 hover:underline">
         ← Governance hub

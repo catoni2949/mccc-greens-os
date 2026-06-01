@@ -14,11 +14,19 @@ export const MEETING_STATUSES = [
   "Cancelled",
 ] as const;
 
+export const ACTION_OPERATIONAL_STATUSES = [
+  "Open",
+  "In Progress",
+  "Waiting",
+  "Deferred",
+] as const;
+
 export const ACTION_STATUSES = [
   "Open",
   "In Progress",
   "Waiting",
   "Completed",
+  "Archived",
   "Deferred",
 ] as const;
 

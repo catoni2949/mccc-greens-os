@@ -8,10 +8,7 @@ export default async function GovernanceOnboardingPage() {
   const { data: items } = await supabase
     .from("governance_checklist_items")
     .select("*")
-    .in("checklist_type", [
-      "incoming_member",
-      "incoming_chair",
-    ])
+    .in("checklist_type", ["incoming_member", "incoming_chair"])
     .order("checklist_type")
     .order("sort_order", { ascending: true });
 
@@ -27,6 +24,11 @@ export default async function GovernanceOnboardingPage() {
       <PageHeader title="Onboarding" />
       <p className="-mt-4 mb-6 text-sm text-slate-600">
         Institutional onboarding — not just access, but how the committee works.
+        Track operational onboarding cases in{" "}
+        <Link href="/committee/lifecycle?type=onboarding" className="text-green-700 hover:underline">
+          Committee lifecycle
+        </Link>
+        .
       </p>
       <Link href="/governance" className="text-sm text-green-700 hover:underline">
         ← Governance hub
@@ -63,6 +65,16 @@ export default async function GovernanceOnboardingPage() {
           );
         })}
       </div>
+      <section className="mt-8 rounded-xl border border-slate-100 bg-slate-50 p-6">
+        <h2 className="mb-2 font-semibold text-slate-900">Offboarding doctrine</h2>
+        <p className="text-sm text-slate-600">
+          See Committee Bible — member offboarding. Operational offboarding cases:{" "}
+          <Link href="/committee/lifecycle?type=offboarding" className="text-green-700 hover:underline">
+            lifecycle cases
+          </Link>
+          .
+        </p>
+      </section>
     </div>
   );
 }
