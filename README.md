@@ -35,7 +35,7 @@ Standalone web app for Merion Cricket Club greens committee operations: meetings
 
 3. **Automatic database setup (recommended)**
 
-   Add `SUPABASE_DB_URL` to `.env.local` (Supabase → Project Settings → Database → connection string URI, mode: session or transaction).
+   Add `SUPABASE_DB_URL` to `.env.local` (Supabase → Project Settings → Database → **Connection string** → **URI** → **Transaction pooler**, port **6543**). The username must be `postgres.<project-ref>` (e.g. `postgres.rvdvulynaeoaplkmqbhf`) — the same ref as in `NEXT_PUBLIC_SUPABASE_URL`. A username from another project causes pooler errors like `ENOTFOUND tenant/user postgres.<wrong-ref>`.
 
    Start the app:
 

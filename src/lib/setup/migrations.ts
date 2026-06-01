@@ -166,3 +166,51 @@ export async function runPendingMigrations(): Promise<RunMigrationResult> {
     await sql.end({ timeout: 30 });
   }
 }
+
+export type MarkMigrationsAppliedResult = {
+  insertedCount: number;
+  insertedIds: string[];
+  skippedIds: string[];
+};
+
+/** Record migration files as applied without running SQL (repair empty app_migrations). */
+export async function markMigrationsApplied(): Promise<MarkMigrationsAppliedResult> {
+  const sql = createSetupSql({ statusProbe: true });
+  const files = listMigrationFiles();
+  const insertedIds: string[] = [];
+  const skippedIds: string[] = [];
+
+  try {
+    await sql.unsafe(BOOTSTRAP);
+    const appliedRows = await sql<{ id: string }[]>`
+      SELECT id FROM app_migrations
+    `;
+    const applied = new Set(appliedRows.map((r) => r.id));
+
+    for (const id of files) {
+      if (applied.has(id)) {
+        skippedIds.push(id);
+        continue;
+      }
+      const inserted = await sql<{ id: string }[]>`
+        INSERT INTO app_migrations (id) VALUES (${id})
+        ON CONFLICT (id) DO NOTHING
+        RETURNING id
+      `;
+      if (inserted.length > 0) {
+        insertedIds.push(id);
+        applied.add(id);
+      } else {
+        skippedIds.push(id);
+      }
+    }
+
+    return {
+      insertedCount: insertedIds.length,
+      insertedIds,
+      skippedIds,
+    };
+  } finally {
+    await sql.end({ timeout: 10 });
+  }
+}

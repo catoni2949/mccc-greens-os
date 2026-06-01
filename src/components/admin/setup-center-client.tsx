@@ -156,7 +156,14 @@ export function SetupCenterClient() {
         toast.error(data.error ?? data.message ?? "Action failed");
         return;
       }
-      toast.success(successMsg ?? "Done");
+      if (key === "mark-migrations" && typeof data.insertedCount === "number") {
+        toast.success(
+          successMsg ??
+            `Recorded ${data.insertedCount} migration(s) as applied`
+        );
+      } else {
+        toast.success(successMsg ?? "Done");
+      }
       await load();
     } finally {
       setBusy(null);
@@ -298,24 +305,56 @@ export function SetupCenterClient() {
             ))
           )}
         </ul>
-        <Button
-          type="button"
-          disabled={
-            !s.dbUrlConfigured ||
-            s.dbEnvDiagnostic?.connectionUrlParse !== "ok" ||
-            busy !== null
-          }
-          onClick={() =>
-            action(
-              "migrations",
-              "/api/admin/setup/migrations",
-              { method: "POST" },
-              "Migrations applied"
-            )
-          }
-        >
-          {busy === "migrations" ? "Running…" : "Run pending migrations"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            disabled={
+              !s.dbUrlConfigured ||
+              s.dbEnvDiagnostic?.connectionUrlParse !== "ok" ||
+              busy !== null
+            }
+            onClick={() =>
+              action(
+                "migrations",
+                "/api/admin/setup/migrations",
+                { method: "POST" },
+                "Migrations applied"
+              )
+            }
+          >
+            {busy === "migrations" ? "Running…" : "Run pending migrations"}
+          </Button>
+          {s.allTablesPresent && s.pendingMigrationCount > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={
+                !s.dbUrlConfigured ||
+                s.dbEnvDiagnostic?.connectionUrlParse !== "ok" ||
+                busy !== null
+              }
+              onClick={() => {
+                if (
+                  !confirm(
+                    "Mark existing migrations applied?\n\nThis only updates app_migrations tracking. No migration SQL will run. Use when tables already exist from a manual or earlier setup."
+                  )
+                ) {
+                  return;
+                }
+                action(
+                  "mark-migrations",
+                  "/api/admin/setup/mark-migrations-applied",
+                  { method: "POST" },
+                  "Migration records updated"
+                );
+              }}
+            >
+              {busy === "mark-migrations"
+                ? "Updating…"
+                : "Mark existing migrations applied"}
+            </Button>
+          ) : null}
+        </div>
       </section>
 
       <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
