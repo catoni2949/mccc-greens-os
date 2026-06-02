@@ -572,6 +572,21 @@ export function SetupCenterClient() {
           <Button
             type="button"
             variant="outline"
+            disabled={!s.openaiConfigured || busy !== null}
+            onClick={() =>
+              action(
+                "doctrine",
+                "/api/admin/governance/rebuild-doctrine",
+                { method: "POST" },
+                "Doctrine rebuild complete"
+              )
+            }
+          >
+            Rebuild doctrine (full corpus)
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
             disabled={busy !== null}
             onClick={() =>
               action(

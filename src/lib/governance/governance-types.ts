@@ -39,6 +39,7 @@ export type DecisionRationaleSynthesis = {
 };
 
 export type GovernanceCorpus = {
+  scope: "standard" | "full";
   meetings: {
     id: string;
     title: string;
@@ -76,5 +77,29 @@ export type GovernanceCorpus = {
     meeting_id: string;
     mention_label: string;
     excerpt: string | null;
+    entity_type?: string | null;
   }[];
+  action_items?: {
+    id: string;
+    title: string;
+    status: string;
+    owner: string | null;
+    board_relevance: boolean;
+    notes: string | null;
+  }[];
+  chair_transitions?: {
+    id: string;
+    outgoing_chair: string | null;
+    incoming_chair: string;
+    effective_date: string | null;
+    handoff_summary: string | null;
+  }[];
+  lifecycle_cases?: {
+    id: string;
+    case_type: string;
+    case_status: string;
+    subject_name: string;
+    summary: string | null;
+  }[];
+  plan_concepts?: { label: string; excerpt: string | null; meeting_id: string }[];
 };

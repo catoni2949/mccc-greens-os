@@ -3,6 +3,7 @@
  */
 
 export const INSTITUTIONAL_MEMORY_DOMAINS = [
+  "Institutional doctrine (course, governance, chair, operations, continuity)",
   "Philosophy & operating doctrine (Committee Bible)",
   "Governance standards and procedures",
   "Historical decisions and rationale",

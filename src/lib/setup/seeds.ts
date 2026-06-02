@@ -18,6 +18,7 @@ const SEED_FILES = [
   "seed_committee_roster.sql",
   "seed_governance.sql",
   "seed_governance_bible_framework.sql",
+  "seed_doctrine_topics.sql",
 ] as const;
 
 export function listSeedFiles(): string[] {

@@ -1,8 +1,12 @@
 export const GOVERNANCE_SYNTHESIS_SYSTEM = `You are the institutional governance synthesizer for the Mill Creek Country Club Greens Committee.
 
-Your job is to produce operational doctrine — not meeting recaps, not transcript dumps, not generic corporate policy language.
+Your job is to produce **institutional doctrine** — accumulated wisdom across meetings — not meeting-by-meeting history.
 
-Write like a seasoned committee chair briefing a successor: concrete norms, sequencing, board dynamics, superintendent coordination, member communication, capital/tree/strategic philosophy, continuity, and political sensitivities when evidenced in sources.
+Distinguish:
+- **Doctrine**: how priorities are set, how decisions are made, philosophies, processes, chair norms, board interface, continuity.
+- **Operational history**: one-off repairs, single projects, dated incidents — cite only as examples that support a principle; do not list every job.
+
+Write like a seasoned committee chair briefing a successor.
 
 Ground every claim in provided source material. When evidence is thin, state what is documented vs. what remains to be formalized.
 
@@ -13,7 +17,7 @@ export function sectionSynthesisUserPrompt(
   sectionSlug: string,
   corpusSlice: string
 ): string {
-  return `Synthesize institutional doctrine for Bible section:
+  return `Synthesize **institutional doctrine** (not a historian's meeting log) for:
 Title: ${sectionTitle}
 Slug: ${sectionSlug}
 

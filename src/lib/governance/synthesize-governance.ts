@@ -7,6 +7,7 @@ import {
   corpusDigest,
   corpusSliceForSection,
   gatherGovernanceCorpus,
+  type CorpusGatherOptions,
 } from "@/lib/governance/gather-corpus";
 import {
   CHAIR_BRIEF_SYNTHESIS_USER,
@@ -72,10 +73,17 @@ export async function synthesizeGovernanceSection(
 export async function runGovernanceSynthesis(
   supabase: SupabaseClient,
   mode: SynthesizeMode = "full",
-  options?: { slugs?: string[]; maxSections?: number }
+  options?: {
+    slugs?: string[];
+    maxSections?: number;
+    corpusScope?: CorpusGatherOptions["scope"];
+    maxDecisions?: number;
+  }
 ): Promise<SynthesizeResult> {
   const client = openaiClient();
-  const corpus = await gatherGovernanceCorpus(supabase);
+  const corpus = await gatherGovernanceCorpus(supabase, {
+    scope: options?.corpusScope ?? (mode === "full" ? "full" : "standard"),
+  });
   const result: SynthesizeResult = {
     sectionsUpdated: 0,
     decisionsUpdated: 0,
@@ -136,7 +144,8 @@ export async function runGovernanceSynthesis(
   }
 
   if (mode === "decisions" || mode === "full") {
-    for (const dec of corpus.institutional_decisions.slice(0, 20)) {
+    const decisionCap = options?.maxDecisions ?? (corpus.scope === "full" ? 80 : 20);
+    for (const dec of corpus.institutional_decisions.slice(0, decisionCap)) {
       try {
         const hints = corpusSliceForSection(
           corpus,

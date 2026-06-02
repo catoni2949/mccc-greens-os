@@ -32,6 +32,17 @@ export default function GovernanceHubPage() {
           ))}
         </ul>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <PanelCard title="Institutional doctrine" href="/governance/doctrine">
+            <p className="text-sm text-slate-600">
+              Course, governance, chair, operational, and continuity wisdom — synthesized from
+              all history.
+            </p>
+          </PanelCard>
+          <PanelCard title="Rebuild doctrine" href="/governance/rebuild-doctrine">
+            <p className="text-sm text-slate-600">
+              Full-corpus retrospective synthesis (admin). Idempotent; meetings unchanged.
+            </p>
+          </PanelCard>
           <PanelCard title="Committee Bible" href="/governance/bible">
             <p className="text-sm text-slate-600">
               Synthesized standards and operating doctrine by chapter.
