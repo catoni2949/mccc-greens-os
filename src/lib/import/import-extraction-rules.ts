@@ -57,6 +57,7 @@ export function applyTimelineConfidenceAdjustments(
     ...result,
     actionItems: result.actionItems.map((a) => ({
       ...a,
+      kind: "action" as const,
       confidence: adjust(
         a.confidence,
         [a.title, a.notes, a.source_excerpt].filter(Boolean).join(" ")
@@ -64,6 +65,7 @@ export function applyTimelineConfidenceAdjustments(
     })),
     institutionalDecisions: result.institutionalDecisions.map((d) => ({
       ...d,
+      kind: "decision" as const,
       confidence: adjust(
         d.confidence,
         [d.title, d.rationale, d.source_excerpt, d.decision_date].filter(Boolean).join(" ")
@@ -71,6 +73,7 @@ export function applyTimelineConfidenceAdjustments(
     })),
     planConcepts: result.planConcepts.map((p) => ({
       ...p,
+      kind: "concept" as const,
       confidence: adjust(
         p.confidence,
         [p.title, p.notes, p.source_excerpt].filter(Boolean).join(" ")

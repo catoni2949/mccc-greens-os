@@ -12,7 +12,7 @@ const bodySchema = z.object({
     .enum(["sections", "decisions", "intelligence", "evolution", "chair_brief", "full"])
     .optional(),
   slugs: z.array(z.string()).optional(),
-  maxSections: z.number().min(1).max(18).optional(),
+  maxSections: z.number().min(1).max(40).optional(),
 });
 
 export async function POST(request: Request) {

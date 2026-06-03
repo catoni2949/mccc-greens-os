@@ -9,6 +9,7 @@ import {
   IMPORT_SESSION_KEY,
   type ImportReviewSession,
 } from "@/lib/import/import-session-types";
+import { normalizeImportReviewSession } from "@/lib/import/normalize-review-session";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -74,13 +75,7 @@ export function TranscriptImportReviewClient() {
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw) as ImportReviewSession;
-      setSession({
-        ...parsed,
-        planConcepts: parsed.planConcepts ?? [],
-        treeTracking: parsed.treeTracking ?? [],
-        capitalTracking: parsed.capitalTracking ?? [],
-        memberFeedback: parsed.memberFeedback ?? [],
-      });
+      setSession(normalizeImportReviewSession(parsed));
     } catch {
       toast.error("Invalid review session");
     }
