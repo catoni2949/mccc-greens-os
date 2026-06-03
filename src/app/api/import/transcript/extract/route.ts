@@ -9,8 +9,9 @@ import { normalizePerson } from "@/lib/import/person-normalization";
 import { defaultIncludedForReview } from "@/lib/import/import-extraction-rules";
 import type { ImportReviewSession } from "@/lib/import/import-session-types";
 import { normalizeImportReviewSession } from "@/lib/import/normalize-review-session";
+import { TRANSCRIPT_IMPORT_MAX_CHARS } from "@/lib/import/transcript-import-limits";
 
-const MAX_CHARS = 120_000;
+/** Request body limit — strategic planning transcripts can exceed 100k chars. OpenAI truncation is separate. */
 
 const nullableString = z
   .union([z.string(), z.null()])
@@ -21,9 +22,25 @@ const bodySchema = z.object({
   meetingDate: nullableString.optional(),
   sourceType: z.enum(["transcript", "email", "notes"]),
   attendees: nullableString.optional(),
-  text: z.string().min(50).max(MAX_CHARS),
+  text: z.string().min(50).max(TRANSCRIPT_IMPORT_MAX_CHARS),
   existingMeetingId: z.string().uuid().nullish(),
 });
+
+function importExtractValidationError(body: unknown, flatten: z.ZodFlattenedError<unknown>): string {
+  const fieldErrors = flatten.fieldErrors as Record<string, string[] | undefined>;
+  const text =
+    body && typeof body === "object" && "text" in body && typeof (body as { text: unknown }).text === "string"
+      ? (body as { text: string }).text
+      : "";
+  const len = text.length;
+  if (len > TRANSCRIPT_IMPORT_MAX_CHARS) {
+    return `Transcript is too long for current importer limit: ${len.toLocaleString()} chars. Limit: ${TRANSCRIPT_IMPORT_MAX_CHARS.toLocaleString()} chars.`;
+  }
+  if (fieldErrors.text?.length && len > 0 && len < 50) {
+    return `Transcript is too short (${len} chars). Paste at least 50 characters.`;
+  }
+  return "Invalid request";
+}
 
 export async function POST(request: Request) {
   const supabase = createClient();
@@ -41,10 +58,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = bodySchema.safeParse(await request.json());
+  const body: unknown = await request.json().catch(() => null);
+  const parsed = bodySchema.safeParse(body);
   if (!parsed.success) {
+    const details = parsed.error.flatten();
     return NextResponse.json(
-      { error: "Invalid request", details: parsed.error.flatten() },
+      {
+        error: importExtractValidationError(body, details),
+        details,
+      },
       { status: 400 }
     );
   }
