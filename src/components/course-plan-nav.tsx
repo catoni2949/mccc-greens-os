@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/course-plan", label: "Overview" },
   { href: "/strategic-plan", label: "Strategic Plan" },
+  { href: "/strategic-plan/documents", label: "Plan Documents" },
   { href: "/trees", label: "Tree Management" },
   { href: "/capital", label: "Capital / Equipment" },
 ] as const;
@@ -17,7 +18,12 @@ export function CoursePlanNav({ currentPath }: { currentPath: string }) {
       {links.map((l) => {
         const active =
           currentPath === l.href ||
-          (l.href !== "/course-plan" && currentPath.startsWith(l.href));
+          (l.href !== "/course-plan" &&
+            l.href !== "/strategic-plan" &&
+            currentPath.startsWith(l.href)) ||
+          (l.href === "/strategic-plan" &&
+            currentPath.startsWith("/strategic-plan") &&
+            !currentPath.startsWith("/strategic-plan/documents"));
         return (
           <Link
             key={l.href}

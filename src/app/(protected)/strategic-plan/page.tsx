@@ -18,6 +18,10 @@ export default async function StrategicPlanPage() {
         <PageHeader
           title="Strategic Plan"
           action={{ label: "New Project", href: "/strategic-plan/new" }}
+          secondaryAction={{
+            label: "Plan Documents",
+            href: "/strategic-plan/documents",
+          }}
         />
         <p className="text-red-600">{error.message}</p>
       </div>
@@ -29,6 +33,10 @@ export default async function StrategicPlanPage() {
       <PageHeader
         title="Strategic Plan"
         action={{ label: "New Project", href: "/strategic-plan/new" }}
+        secondaryAction={{
+          label: "Plan Documents",
+          href: "/strategic-plan/documents",
+        }}
       />
       <CoursePlanNav currentPath="/strategic-plan" />
       <StrategicPlanListClient projects={(data ?? []) as StrategicProject[]} />

@@ -58,6 +58,55 @@ export type StrategicProject = {
   updated_at: string;
 };
 
+export type StrategicPlanDocument = {
+  id: string;
+  title: string;
+  version_label: string | null;
+  document_status: string;
+  import_review_stage: string;
+  source_file_id: string | null;
+  source_filename: string | null;
+  source_storage_path: string | null;
+  source_hash: string | null;
+  source_text: string | null;
+  source_text_char_count: number | null;
+  plan_year: number | null;
+  prepared_by: string | null;
+  superintendent_name: string | null;
+  notes: string | null;
+  supersedes_document_id: string | null;
+  active_import_batch_id: string | null;
+  imported_by: string | null;
+  imported_at: string | null;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type StrategicPlanRecommendation = {
+  id: string;
+  strategic_plan_document_id: string;
+  import_batch_id: string;
+  hole_number: number;
+  area: string;
+  recommendation_text: string;
+  rationale: string | null;
+  source_excerpt: string | null;
+  source_order: number;
+  content_hash: string;
+  recommendation_status: string;
+  priority_tier: string | null;
+  estimated_cost_low: number | null;
+  estimated_cost_high: number | null;
+  implementation_notes: string | null;
+  promoted_project_id: string | null;
+  promoted_at: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type FileRecord = {
   id: string;
   file_name: string;

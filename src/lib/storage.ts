@@ -8,6 +8,14 @@ export function meetingFileStoragePath(
   return `meetings/${meetingId}/${crypto.randomUUID()}-${safe}`;
 }
 
+export function strategicPlanDocumentStoragePath(
+  documentId: string,
+  fileName: string
+): string {
+  const safe = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
+  return `strategic-plan-documents/${documentId}/${safe}`;
+}
+
 export function publicStorageUrl(
   supabaseUrl: string,
   bucketPath: string
