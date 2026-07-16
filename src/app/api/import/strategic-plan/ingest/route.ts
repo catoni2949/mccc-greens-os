@@ -13,6 +13,10 @@ import {
   StrategicPlanPdfValidationError,
 } from "@/lib/import/strategic-plan/strategic-plan-pdf-text";
 import { runStrategicPlanIngestOperations } from "@/lib/import/strategic-plan/ingest-cleanup";
+import {
+  currentUserProfileExists,
+  profileSetupRequiredBody,
+} from "@/lib/import/strategic-plan/require-current-user-profile";
 
 export const runtime = "nodejs";
 
@@ -39,6 +43,12 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Fail closed before extraction, storage, or document writes when profile is missing.
+  const profileExists = await currentUserProfileExists(supabase, user.id);
+  if (!profileExists) {
+    return NextResponse.json(profileSetupRequiredBody(), { status: 409 });
   }
 
   const form = await request.formData().catch(() => null);
@@ -114,18 +124,6 @@ export async function POST(request: Request) {
 
     // Parse and validate before creating any permanent storage or database rows.
     const extracted = await extractStrategicPlanPdfText(bytes);
-    const { error: profileError } = await supabase.from("profiles").upsert(
-      {
-        id: user.id,
-        email: user.email ?? null,
-        full_name:
-          typeof user.user_metadata?.full_name === "string"
-            ? user.user_metadata.full_name
-            : null,
-      },
-      { onConflict: "id", ignoreDuplicates: true }
-    );
-    if (profileError) throw profileError;
     const documentId = crypto.randomUUID();
     const storagePath = strategicPlanDocumentStoragePath(documentId, file.name);
     const fileUrl = publicStorageUrl(
