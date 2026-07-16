@@ -107,6 +107,32 @@ export type StrategicPlanRecommendation = {
   updated_at: string;
 };
 
+export type StrategicPlanReviewBatch = {
+  import_batch_id: string;
+  strategic_plan_document_id: string;
+  source_artifact_sha256: string;
+  canonical_snapshot_sha256: string;
+  recommendation_count: number;
+  materialized_by: string;
+  materialized_at: string;
+};
+
+export type StrategicPlanReviewRecommendation = {
+  id: string;
+  review_batch_id: string;
+  client_key: string;
+  review_order: number;
+  hole_number: number;
+  area: string;
+  recommendation_text: string;
+  rationale: string | null;
+  source_excerpt: string | null;
+  included: boolean;
+  grounding: string;
+  validation_flags: string[];
+  content_hash: string;
+};
+
 export type FileRecord = {
   id: string;
   file_name: string;
