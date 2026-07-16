@@ -3,11 +3,28 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/course-plan", label: "Overview" },
+  { href: "/course", label: "Course Master Plan" },
   { href: "/strategic-plan", label: "Strategic Plan" },
   { href: "/strategic-plan/documents", label: "Plan Documents" },
   { href: "/trees", label: "Tree Management" },
   { href: "/capital", label: "Capital / Equipment" },
 ] as const;
+
+function linkActive(currentPath: string, href: (typeof links)[number]["href"]) {
+  if (href === "/course") {
+    return currentPath === "/course" || currentPath.startsWith("/course/");
+  }
+  if (href === "/course-plan") {
+    return currentPath === "/course-plan";
+  }
+  if (href === "/strategic-plan") {
+    return (
+      currentPath.startsWith("/strategic-plan") &&
+      !currentPath.startsWith("/strategic-plan/documents")
+    );
+  }
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
 
 export function CoursePlanNav({ currentPath }: { currentPath: string }) {
   return (
@@ -16,14 +33,7 @@ export function CoursePlanNav({ currentPath }: { currentPath: string }) {
       aria-label="Course plan"
     >
       {links.map((l) => {
-        const active =
-          currentPath === l.href ||
-          (l.href !== "/course-plan" &&
-            l.href !== "/strategic-plan" &&
-            currentPath.startsWith(l.href)) ||
-          (l.href === "/strategic-plan" &&
-            currentPath.startsWith("/strategic-plan") &&
-            !currentPath.startsWith("/strategic-plan/documents"));
+        const active = linkActive(currentPath, l.href);
         return (
           <Link
             key={l.href}

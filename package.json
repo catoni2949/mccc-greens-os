@@ -9,10 +9,12 @@
     "lint": "next lint",
     "test:strategic-plan": "tsx --env-file=.env.local --test src/lib/import/strategic-plan/*.test.ts",
     "test:review-snapshot": "tsx --test src/lib/course/*.test.ts",
+    "test:course": "tsx --test src/lib/course/hole-workspace-state.test.ts src/lib/course/hole-4-camera.test.ts",
     "test:profiles-security": "tsx --test src/lib/profiles/*.test.ts src/lib/import/strategic-plan/require-current-user-profile.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@googlemaps/js-api-loader": "^2.1.1",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.1",
     "@tailwindcss/postcss": "^4.3.0",
@@ -34,6 +36,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@types/google.maps": "^3.65.2",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

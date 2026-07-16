@@ -29,7 +29,7 @@ export const PRIMARY_NAV: {
     href: "/course-plan",
     label: "Course Plan",
     icon: Map,
-    matchPrefixes: ["/course-plan", "/strategic-plan", "/trees", "/capital"],
+    matchPrefixes: ["/course-plan", "/course", "/strategic-plan", "/trees", "/capital"],
   },
   {
     href: "/committee/operations",
